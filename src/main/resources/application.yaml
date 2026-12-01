@@ -1,3 +1,12 @@
 spring:
   application:
-    name: four_studio
+    name: four-studio
+  profiles:
+    active: memory # memory, h2, supabase
+
+springdoc:
+  paths-to-exclude: /scalar/**
+
+scalar:
+  enabled: true
+  url: /v3/api-docs
