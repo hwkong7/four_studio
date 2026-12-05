@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component
 import java.time.OffsetDateTime
 
 @Component
-@Profile("memory")
+@Profile("memory", "h2")
 class DataInitializer(
     private val collectionRepository: CollectionRepository,
     private val frameRepository: FrameRepository

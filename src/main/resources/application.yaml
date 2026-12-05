@@ -2,7 +2,7 @@ spring:
   application:
     name: four-studio
   profiles:
-    active: memory # memory, h2, supabase
+    active: h2 # memory, h2, supabase
 
 springdoc:
   paths-to-exclude: /scalar/**
