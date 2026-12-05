@@ -16,3 +16,14 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://smvarozvkrsrifgwxkhb.supabase.co/auth/v1
+          jwk-set-uri: https://smvarozvkrsrifgwxkhb.supabase.co/auth/v1/.well-known/jwks.json
+          jws-algorithms:
+            - ES256
+          audiences:
+            - authenticated
