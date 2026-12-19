@@ -1,0 +1,72 @@
+package kr.ac.kumoh.s20230625.four_studio.dto
+
+import io.swagger.v3.oas.annotations.media.Schema
+import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.Size
+import kr.ac.kumoh.s20230625.four_studio.domain.PhotoBook
+import kr.ac.kumoh.s20230625.four_studio.domain.PhotoBookItem
+import java.time.OffsetDateTime
+import java.util.UUID
+
+@Schema(description = "포토북 생성 요청")
+data class CreatePhotoBookRequest(
+    @field:NotBlank(message = "포토북 이름은 필수입니다.")
+    @field:Size(max = 100)
+    val name: String,
+    val description: String? = null
+) {
+    fun toEntity(userId: UUID) = PhotoBook(userId = userId, name = name, description = description)
+}
+
+@Schema(description = "포토북 수정 요청")
+data class UpdatePhotoBookRequest(
+    @field:NotBlank(message = "포토북 이름은 필수입니다.")
+    @field:Size(max = 100)
+    val name: String,
+    val description: String? = null
+)
+
+@Schema(description = "포토북에 추가할 사진")
+data class AddPhotoBookItemRequest(val photoId: UUID)
+
+@Schema(description = "표시할 순서대로 나열한 포토북 전체 사진 ID")
+data class UpdatePhotoBookOrderRequest(val photoIds: List<UUID>)
+
+@Schema(description = "포토북 정보")
+data class PhotoBookResponse(
+    val id: UUID,
+    val name: String,
+    val description: String?,
+    val createdAt: OffsetDateTime,
+    val updatedAt: OffsetDateTime
+) {
+    companion object {
+        fun from(book: PhotoBook) = PhotoBookResponse(
+            id = book.id,
+            name = book.name,
+            description = book.description,
+            createdAt = book.createdAt,
+            updatedAt = book.updatedAt
+        )
+    }
+}
+
+@Schema(description = "포토북에 담긴 사진과 표시 순서")
+data class PhotoBookItemResponse(val photoId: UUID, val displayOrder: Int) {
+    companion object {
+        fun from(item: PhotoBookItem) = PhotoBookItemResponse(item.photoId, item.displayOrder)
+    }
+}
+
+@Schema(description = "포토북 정보와 수록 사진 목록")
+data class PhotoBookDetailResponse(
+    val book: PhotoBookResponse,
+    val items: List<PhotoBookItemResponse>
+) {
+    companion object {
+        fun from(book: PhotoBook, items: List<PhotoBookItem>) = PhotoBookDetailResponse(
+            book = PhotoBookResponse.from(book),
+            items = items.sortedBy { it.displayOrder }.map { PhotoBookItemResponse.from(it) }
+        )
+    }
+}
