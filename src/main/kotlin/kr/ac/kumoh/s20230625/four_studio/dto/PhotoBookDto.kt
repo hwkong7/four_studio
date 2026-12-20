@@ -37,14 +37,19 @@ data class PhotoBookResponse(
     val id: UUID,
     val name: String,
     val description: String?,
+    val photoCount: Int,
+    @field:Schema(description = "표지로 쓰는 첫 사진 ID. 빈 포토북이면 null")
+    val coverPhotoId: UUID?,
     val createdAt: OffsetDateTime,
     val updatedAt: OffsetDateTime
 ) {
     companion object {
-        fun from(book: PhotoBook) = PhotoBookResponse(
+        fun from(book: PhotoBook, items: List<PhotoBookItem>) = PhotoBookResponse(
             id = book.id,
             name = book.name,
             description = book.description,
+            photoCount = items.size,
+            coverPhotoId = items.minByOrNull { it.displayOrder }?.photoId,
             createdAt = book.createdAt,
             updatedAt = book.updatedAt
         )
@@ -65,7 +70,7 @@ data class PhotoBookDetailResponse(
 ) {
     companion object {
         fun from(book: PhotoBook, items: List<PhotoBookItem>) = PhotoBookDetailResponse(
-            book = PhotoBookResponse.from(book),
+            book = PhotoBookResponse.from(book, items),
             items = items.sortedBy { it.displayOrder }.map { PhotoBookItemResponse.from(it) }
         )
     }

@@ -1,28 +1,20 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { useNavigate } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { AlbumHeading } from '../components/AlbumHeading'
 import { ErrorState, LoadingState } from '../components/Catalog'
+import { PhotoLines } from '../components/PhotoLines'
 import { listAlbum, removeFromAlbum } from '../lib/album'
 import type { AlbumItem } from '../lib/album'
+import { dateLabel } from '../lib/date'
+import { useAuthStore } from '../store/auth'
 import { useStudioStore } from '../store/studio'
-
-const phone = window.matchMedia('(max-width: 759px)')
-const subscribePhone = (notify: () => void) => {
-  phone.addEventListener('change', notify)
-  return () => phone.removeEventListener('change', notify)
-}
-const tilts = [-2, 1.5, -1, 2, -1.5, 1]
-const day = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' })
-
-function dateLabel(time: number) {
-  return new Date(time).toDateString() === new Date().toDateString() ? '오늘' : day.format(time)
-}
 
 export function AlbumPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const album = useQuery({ queryKey: ['album'], queryFn: listAlbum, staleTime: 0 })
-  const perLine = useSyncExternalStore(subscribePhone, () => phone.matches) ? 2 : 6
+  const loggedIn = useAuthStore((state) => !!state.tokens)
   const [urls, setUrls] = useState<Record<string, string>>({})
   const [opened, setOpened] = useState<AlbumItem>()
   const [error, setError] = useState('')
@@ -60,32 +52,23 @@ export function AlbumPage() {
     void navigate('/studio')
   }
 
-  const lines = Array.from({ length: Math.ceil(items.length / perLine) },
-    (_, index) => items.slice(index * perLine, (index + 1) * perLine))
-
   return (
     <div className="album">
-      <div className="album-heading">
-        <div><h1>내 앨범</h1><p>찍은 사진은 이 기기에만 보관돼요.</p></div>
+      <AlbumHeading title={loggedIn ? '이 기기 앨범' : '내 앨범'} description={<>여기 넣은 사진은 이 기기에만 보관돼요.
+        {!loggedIn && <> <Link className="line-link" to="/login" state={{ from: '/mypage' }}>로그인하고 나의 네컷 보기</Link></>}</>}>
         <button type="button" className="button primary" onClick={shootAgain}>새로 찍기</button>
-      </div>
+      </AlbumHeading>
       {album.isPending && <LoadingState label="앨범을 여는 중이에요." />}
       {album.isError && <ErrorState message="이 브라우저에서 앨범을 열지 못했어요." retry={() => void album.refetch()} />}
       {album.isSuccess && items.length === 0 && <p className="album-empty">아직 걸린 사진이 없어요. 네컷을 찍고 ‘앨범에 넣기’를 눌러보세요.</p>}
-      {lines.map((line) => <div key={line[0].id} className="album-line">
-        <svg aria-hidden="true" viewBox="0 0 1000 40" preserveAspectRatio="none">
-          <path d="M0 4 Q500 44 1000 4" fill="none" stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-        </svg>
-        <ul>
-          {line.map((item, index) => <li key={item.id}>
-            <button type="button" style={{ rotate: tilts[index % tilts.length] + 'deg' }}
-              aria-label={dateLabel(item.createdAt) + ' 넣은 사진 크게 보기'} onClick={() => open(item)}>
-              <img src={urls[item.id]} alt="" />
-            </button>
-            <span>{dateLabel(item.createdAt)}</span>
-          </li>)}
-        </ul>
-      </div>)}
+      <PhotoLines items={items}>
+        {(item, style) => <>
+          <button type="button" className="hanging" style={style} aria-label={dateLabel(item.createdAt) + ' 넣은 사진 크게 보기'} onClick={() => open(item)}>
+            <img src={urls[item.id]} alt="" />
+          </button>
+          <span>{dateLabel(item.createdAt)}</span>
+        </>}
+      </PhotoLines>
       <dialog ref={dialog} className="album-dialog" aria-label="앨범 사진" onClose={() => setOpened(undefined)}
         onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
         {opened && <div>

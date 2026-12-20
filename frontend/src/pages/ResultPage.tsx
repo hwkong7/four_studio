@@ -1,27 +1,23 @@
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { errorMessage } from '../api/client'
+import { photosQuery, uploadPhoto } from '../api/photos'
 import { slotStyle } from '../components/Strip'
 import { saveToAlbum } from '../lib/album'
 import { renderCutPng } from '../lib/studio/composition'
+import { useObjectUrl } from '../lib/useObjectUrl'
+import { useAuthStore } from '../store/auth'
 import { useStudioStore } from '../store/studio'
 import { confirmReset, MissingWork } from './StudioLayout'
 
-function useObjectUrl(blob?: Blob) {
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    if (!blob) return
-    const next = URL.createObjectURL(blob)
-    setUrl(next)
-    return () => {
-      URL.revokeObjectURL(next)
-      setUrl(undefined)
-    }
-  }, [blob])
-  return url
-}
+// 다른 화면에 다녀와도 같은 완성본을 두 번 보내지 않는다.
+const keepKey = ['keep-photo']
 
 export function ResultPage() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const loggedIn = useAuthStore((state) => !!state.tokens)
   const { photos, bw, result, reset } = useStudioStore()
   const frame = result?.frame
   const [snipping, setSnipping] = useState(false)
@@ -29,6 +25,16 @@ export function ResultPage() {
   const [cutBlob, setCutBlob] = useState<Blob>()
   const [savedName, setSavedName] = useState('')
   const [error, setError] = useState('')
+  const keeping = useIsMutating({ mutationKey: keepKey }) > 0
+  const upload = useMutation({
+    mutationKey: keepKey,
+    mutationFn: ({ frame, blob, fileName }: NonNullable<typeof result>) => uploadPhoto(frame.id, blob, fileName),
+    onSuccess: (photo, uploaded) => {
+      const { result: current, setResult } = useStudioStore.getState()
+      if (current?.blob === uploaded.blob && useAuthStore.getState().tokens) setResult({ ...current, photoId: photo.id })
+      return queryClient.invalidateQueries({ queryKey: photosQuery.queryKey })
+    },
+  })
   const stripUrl = useObjectUrl(result?.blob)
   const cutUrl = useObjectUrl(cutBlob)
 
@@ -64,6 +70,15 @@ export function ResultPage() {
         setError('공유하지 못했어요. 저장하기를 이용해 주세요.')
       }
     }
+  }
+
+  function keepInAccount() {
+    if (!result) return
+    if (!loggedIn) {
+      void navigate('/login', { state: { from: '/studio/result', notice: '로그인하면 이 네컷을 계정에 보관할 수 있어요.' } })
+      return
+    }
+    if (window.confirm('완성된 네컷을 내 계정에 보관할까요? 찍은 원본 사진은 보내지 않아요.')) upload.mutate(result)
   }
 
   async function keep() {
@@ -112,6 +127,10 @@ export function ResultPage() {
           </button>
           <button type="button" className="button" disabled={!blob} onClick={() => void keep()}>앨범에 넣기</button>
         </div>
+        {!snipping && (result.photoId
+          ? <p className="notice info" role="status">나의 네컷에 보관했어요. <Link className="line-link" to={'/mypage/photos/' + result.photoId}>보러 가기</Link></p>
+          : <button type="button" className="button" disabled={keeping} onClick={keepInAccount}>{keeping ? '보관하는 중이에요' : '나의 네컷에 보관하기'}</button>)}
+        {!snipping && upload.isError && <p className="notice" role="alert">{errorMessage(upload.error, '보관하지 못했어요. 사진은 그대로 있으니 다시 시도해주세요.')}</p>}
         <p className="small">휴대폰에서 저장이 안 되면 사진을 길게 눌러 저장하세요.</p>
         <div className="print-links">
           <button type="button" className="line-link" onClick={restart}>한 번 더 찍기</button>

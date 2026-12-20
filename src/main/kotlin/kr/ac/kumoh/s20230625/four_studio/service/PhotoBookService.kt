@@ -25,14 +25,14 @@ class PhotoBookService(
 ) {
     fun findAll(userId: UUID): List<PhotoBookResponse> =
         photoBookRepository.findAllByUserId(userId)
-            .map { PhotoBookResponse.from(it) }
+            .map { toResponse(it) }
 
     fun findById(id: UUID, userId: UUID): PhotoBookDetailResponse =
         toDetail(findPhotoBook(id, userId))
 
     @Transactional
     fun create(userId: UUID, request: CreatePhotoBookRequest): PhotoBookResponse =
-        PhotoBookResponse.from(photoBookRepository.save(request.toEntity(userId)))
+        toResponse(photoBookRepository.save(request.toEntity(userId)))
 
     @Transactional
     fun update(
@@ -46,7 +46,7 @@ class PhotoBookService(
         photoBook.description = request.description
         photoBook.updatedAt = OffsetDateTime.now()
 
-        return PhotoBookResponse.from(photoBookRepository.save(photoBook))
+        return toResponse(photoBookRepository.save(photoBook))
     }
 
     @Transactional
@@ -83,17 +83,19 @@ class PhotoBookService(
                 displayOrder = (items.maxOfOrNull { it.displayOrder } ?: -1) + 1
             )
         )
+        touch(photoBook)
 
         return toDetail(photoBook)
     }
 
     @Transactional
     fun removePhoto(id: UUID, photoId: UUID, userId: UUID) {
-        findPhotoBook(id, userId)
+        val photoBook = findPhotoBook(id, userId)
 
         if (!photoBookItemRepository.deleteByPhotoBookIdAndPhotoIdAndUserId(id, photoId, userId)) {
             throw NoSuchElementException("포토북에서 사진을 찾을 수 없습니다.")
         }
+        touch(photoBook)
     }
 
     @Transactional
@@ -123,6 +125,17 @@ class PhotoBookService(
     private fun findPhotoBook(id: UUID, userId: UUID): PhotoBook =
         photoBookRepository.findByIdAndUserId(id, userId)
             ?: throw NoSuchElementException("포토북을 찾을 수 없습니다.")
+
+    private fun touch(photoBook: PhotoBook) {
+        photoBook.updatedAt = OffsetDateTime.now()
+        photoBookRepository.save(photoBook)
+    }
+
+    private fun toResponse(photoBook: PhotoBook): PhotoBookResponse =
+        PhotoBookResponse.from(
+            photoBook,
+            photoBookItemRepository.findAllByPhotoBookIdAndUserId(photoBook.id, photoBook.userId)
+        )
 
     private fun toDetail(photoBook: PhotoBook): PhotoBookDetailResponse =
         PhotoBookDetailResponse.from(

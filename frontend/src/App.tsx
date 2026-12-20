@@ -17,6 +17,11 @@ import { StudioLayout } from './pages/StudioLayout'
 import { StudioPage } from './pages/StudioPage'
 import { EditorPage } from './pages/EditorPage'
 import { ResultPage } from './pages/ResultPage'
+import { BookPage } from './pages/my/BookPage'
+import { BooksPage } from './pages/my/BooksPage'
+import { MemberLayout } from './pages/my/MemberLayout'
+import { PhotoPage } from './pages/my/PhotoPage'
+import { PhotosPage } from './pages/my/PhotosPage'
 import { useAuthStore } from './store/auth'
 import { useStudioStore } from './store/studio'
 
@@ -52,7 +57,9 @@ export default function App() {
           {loggedIn
             ? <button type="button" className="line-link" onClick={() => void logout()}>로그아웃</button>
             : <Link to="/login" state={authPaths.includes(pathname) ? state : { from: pathname }} className="line-link">로그인</Link>}
-          <Link to="/album" className="line-link">내 앨범</Link>
+          {loggedIn
+            ? <Link to="/mypage" className="line-link">나의 네컷</Link>
+            : <Link to="/album" className="line-link">내 앨범</Link>}
         </nav>
       </header>
       <main id="main">
@@ -66,6 +73,12 @@ export default function App() {
             <Route path="result" element={<ResultPage />} />
           </Route>
           <Route path="album" element={<AlbumPage />} />
+          <Route element={<MemberLayout />}>
+            <Route path="mypage" element={<PhotosPage />} />
+            <Route path="mypage/photos/:id" element={<PhotoPage />} />
+            <Route path="photobooks" element={<BooksPage />} />
+            <Route path="photobooks/:id" element={<BookPage />} />
+          </Route>
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
           <Route path="mail" element={<MailPage />} />

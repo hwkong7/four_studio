@@ -1,0 +1,106 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { errorMessage } from '../../api/client'
+import { addToBook, bookQuery, booksKey, booksQuery, deleteBook, photosQuery, removeFromBook } from '../../api/photos'
+import { BookForm } from '../../components/BookForm'
+import { ErrorState, LoadingState } from '../../components/Catalog'
+import { MemberPhoto } from '../../components/MemberPhoto'
+import { Modal } from '../../components/Modal'
+import { PhotoLines } from '../../components/PhotoLines'
+import { dateLabel } from '../../lib/date'
+import type { PhotoBookDetail } from '../../types/photo'
+
+function PhotoPicker({ detail, onClose }: { detail: PhotoBookDetail; onClose: () => void }) {
+  const queryClient = useQueryClient()
+  const photos = useQuery(photosQuery)
+  const [chosen, setChosen] = useState<string[]>([])
+  const available = photos.data?.filter(({ id }) => !detail.items.some((item) => item.photoId === id))
+  // 일부만 들어간 뒤 실패해도 남은 사진만 다시 넣는다.
+  const selected = chosen.filter((id) => available?.some((photo) => photo.id === id))
+  const add = useMutation({
+    mutationFn: async () => {
+      for (const id of selected) await addToBook(detail.book.id, id)
+    },
+    onSuccess: onClose,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: booksKey }),
+  })
+
+  return <Modal title="네컷 넣기" onClose={onClose}>
+    {photos.isPending && <p role="status">네컷을 가져오는 중이에요.</p>}
+    {photos.isError && <ErrorState message={errorMessage(photos.error, '네컷을 가져오지 못했어요.')} retry={() => void photos.refetch()} />}
+    {available?.length === 0 && <p>{photos.data?.length ? '보관한 네컷이 모두 들어 있어요.' : '먼저 네컷을 나의 네컷에 보관해주세요.'}</p>}
+    {!!available?.length && <div className="photo-picker">
+      {available.map((photo, index) => <button key={photo.id} type="button" disabled={add.isPending} aria-pressed={selected.includes(photo.id)}
+        aria-label={`${index + 1}번째 네컷, ${dateLabel(photo.createdAt)}`}
+        onClick={() => setChosen(selected.includes(photo.id) ? selected.filter((id) => id !== photo.id) : [...selected, photo.id])}>
+        <MemberPhoto id={photo.id} />
+      </button>)}
+    </div>}
+    {add.isError && <p className="notice" role="alert">{errorMessage(add.error, '네컷을 넣지 못했어요. 다시 시도해주세요.')}</p>}
+    {!!available?.length && <button type="button" className="button primary" disabled={!selected.length || add.isPending} onClick={() => add.mutate()}>
+      {add.isPending ? '넣는 중이에요' : selected.length ? `${selected.length}장 넣기` : '네컷을 골라주세요'}
+    </button>}
+    <button type="button" className="line-link" onClick={onClose}>닫기</button>
+  </Modal>
+}
+
+export function BookPage() {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const detail = useQuery(bookQuery(id))
+  const [open, setOpen] = useState<'edit' | 'add' | null>(null)
+
+  const takeOut = useMutation({
+    mutationFn: (photoId: string) => removeFromBook(id, photoId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: booksKey }),
+  })
+  const remove = useMutation({
+    mutationFn: () => deleteBook(id),
+    onSuccess: async () => {
+      await navigate('/photobooks', { replace: true })
+      queryClient.removeQueries({ queryKey: bookQuery(id).queryKey })
+      await queryClient.invalidateQueries({ queryKey: booksQuery.queryKey })
+    },
+  })
+
+  if (detail.isPending) return <LoadingState label="포토북을 펼치는 중이에요." />
+  if (detail.isError) {
+    const missing = isAxiosError(detail.error) && [400, 404].includes(detail.error.response?.status ?? 0)
+    return missing
+      ? <section className="state-panel"><h1>포토북을 찾을 수 없어요</h1><Link className="button primary" to="/photobooks">포토북 목록으로</Link></section>
+      : <ErrorState message={errorMessage(detail.error, '포토북을 가져오지 못했어요.')} retry={() => void detail.refetch()} />
+  }
+
+  const { book, items } = detail.data
+  const error = remove.error ?? takeOut.error
+
+  return <>
+    <Link className="line-link" to="/photobooks">포토북 목록으로</Link>
+    <div className="album-heading">
+      <div>
+        <h1>{book.name}</h1>
+        {book.description && <p>{book.description}</p>}
+        <p>네컷 {items.length}장, {dateLabel(book.createdAt)} 만듦</p>
+      </div>
+      <button type="button" className="button primary" onClick={() => setOpen('add')}>네컷 넣기</button>
+    </div>
+    {error && <p className="notice" role="alert">{errorMessage(error, '요청을 처리하지 못했어요. 다시 시도해주세요.')}</p>}
+    {items.length === 0 && <p className="album-empty">아직 비어 있어요. ‘네컷 넣기’로 채워보세요.</p>}
+    <PhotoLines items={items.map(({ photoId }, index) => ({ id: photoId, order: index + 1 }))}>
+      {(photo, style) => <>
+        <Link className="hanging" style={style} to={'/mypage/photos/' + photo.id} aria-label={`${photo.order}번째 네컷 크게 보기`}><MemberPhoto id={photo.id} /></Link>
+        <button type="button" className="line-link" aria-label={`${photo.order}번째 네컷 빼기`} disabled={takeOut.isPending} onClick={() => takeOut.mutate(photo.id)}>빼기</button>
+      </>}
+    </PhotoLines>
+    <div className="print-links">
+      <button type="button" className="line-link" onClick={() => setOpen('edit')}>이름 고치기</button>
+      <button type="button" className="line-link" disabled={remove.isPending}
+        onClick={() => { if (window.confirm('이 포토북을 지울까요? 안에 든 네컷은 나의 네컷에 그대로 남아요.')) remove.mutate() }}>포토북 지우기</button>
+    </div>
+    {open === 'edit' && <BookForm book={book} onClose={() => setOpen(null)} onSaved={() => setOpen(null)} />}
+    {open === 'add' && <PhotoPicker detail={detail.data} onClose={() => setOpen(null)} />}
+  </>
+}
