@@ -59,7 +59,7 @@ export function PickPage() {
             {message && <p className="notice" role="alert">{message}</p>}
             {full && <p className="notice" role="status">네 칸이 다 찼어요. 바꾸려면 뺄 사진을 먼저 눌러주세요.</p>}
             <button type="button" className="button primary" disabled={left > 0} onClick={() => void navigate('/studio/edit')}>
-              {left > 0 ? left + '컷 더 골라주세요' : '다음, 위치 맞추기'}
+              {left > 0 ? left + '컷 더 골라주세요' : '다음'}
             </button>
           </div>
         </div>

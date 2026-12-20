@@ -4,14 +4,16 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { memberKey } from './api/photos'
 import App from './App'
+import { CrashScreen } from './components/CrashScreen'
+import { isWaking } from './lib/problem'
 import './index.css'
 import { useAuthStore } from './store/auth'
 import { useStudioStore } from './store/studio'
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    // 인터넷이 끊기면 기다리지 않고 바로 안내하고, 다시 연결되면 자동으로 불러온다.
-    queries: { staleTime: 60_000, retry: false, networkMode: 'always', refetchOnReconnect: true },
+    // 인터넷이 끊기면 바로 안내하고, 서버가 켜지는 중이면 몇 번 더 불러본다.
+    queries: { staleTime: 60_000, retry: (count, error) => count < 4 && navigator.onLine && isWaking(error), retryDelay: 4000, networkMode: 'always', refetchOnReconnect: true },
     mutations: { networkMode: 'always' },
   },
 })
@@ -27,7 +29,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <App />
+        <CrashScreen><App /></CrashScreen>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

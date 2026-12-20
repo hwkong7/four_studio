@@ -3,10 +3,11 @@ import { toStudioPhoto } from '../lib/studio/gallery'
 import type { Camera, CameraProblem } from '../lib/studio/useCamera'
 import { useStudioStore } from '../store/studio'
 import { SHOT_COUNT } from '../types/studio'
-import { CameraView } from './CameraView'
+import { cameraStuck, CameraView } from './CameraView'
 import { CutCanvas } from './Cut'
 
 const nextCutDelay = 1100
+const maxRetries = 5
 
 // 켜진 카메라로 여덟 컷을 이어 찍는다.
 export function CameraCapture({ camera, timer, onStop, onDone }: {
@@ -18,13 +19,27 @@ export function CameraCapture({ camera, timer, onStop, onDone }: {
   const video = useRef<HTMLVideoElement>(null)
   const { shots, bw, addShots } = useStudioStore()
   const [count, setCount] = useState<number | null>(null)
+  const [retry, setRetry] = useState(0)
   const [waiting, setWaiting] = useState(false)
   const [flash, setFlash] = useState(0)
+  const retries = useRef(0)
   const done = shots.length >= SHOT_COUNT
 
   function shoot() {
     const source = video.current
-    if (!source?.videoWidth) return
+    const track = camera.stream?.getVideoTracks()[0]
+    // 화면이 잠깐 멈췄으면 1초 뒤에 다시 찍고, 계속 멈춰 있으면 알린다.
+    if (!source?.videoWidth || source.paused || track?.muted) {
+      if (++retries.current > maxRetries) {
+        onStop({ title: '카메라 화면이 멈췄어요', help: '카메라를 다시 켜거나 다른 카메라를 골라주세요' })
+        return
+      }
+      void source?.play().catch(() => undefined)
+      setRetry((value) => value + 1)
+      setCount(1)
+      return
+    }
+    retries.current = 0
     try {
       // 전면 카메라는 미리보기에 보이는 방향 그대로 저장한다.
       addShots([toStudioPhoto(source, source.videoWidth, source.videoHeight, '촬영한 사진', camera.mirrored)])
@@ -48,7 +63,7 @@ export function CameraCapture({ camera, timer, onStop, onDone }: {
     if (count === null) return
     const id = window.setTimeout(() => tick(count), 1000)
     return () => window.clearTimeout(id)
-  }, [count])
+  }, [count, retry])
 
   const startNextCut = useEffectEvent(() => {
     setWaiting(false)
@@ -75,7 +90,8 @@ export function CameraCapture({ camera, timer, onStop, onDone }: {
       </div>
       <div className="shooting-screen">
         {/* 카메라 전환은 테스트 화면에서만 한다. */}
-        <CameraView camera={camera} bw={bw} video={video} locked onReady={() => setCount(timer)}>
+        <CameraView camera={camera} bw={bw} video={video} locked onReady={() => setCount(timer)}
+          onStuck={() => onStop(cameraStuck)}>
           {flash > 0 && <span key={flash} className="camera-flash" />}
         </CameraView>
       </div>

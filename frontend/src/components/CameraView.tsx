@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import type { Camera } from '../lib/studio/useCamera'
 
+const readyLimit = 12_000
+export const cameraStuck = { title: '카메라 화면이 나오지 않아요', help: '다른 카메라를 고르거나 다시 켜주세요' }
+
 // 미리보기의 잘리는 범위와 좌우 방향은 저장되는 사진과 같다.
-export function CameraView({ camera, bw, video, onReady, locked = false, children }: {
+export function CameraView({ camera, bw, video, onReady, onStuck, locked = false, children }: {
   camera: Camera
   bw: boolean
   video?: RefObject<HTMLVideoElement | null>
   onReady?: () => void
+  onStuck: () => void
   locked?: boolean
   children?: ReactNode
 }) {
@@ -20,6 +24,13 @@ export function CameraView({ camera, bw, video, onReady, locked = false, childre
   useEffect(() => {
     if (ref.current) ref.current.srcObject = stream
   }, [ref, stream])
+
+  const giveUp = useEffectEvent(onStuck)
+  useEffect(() => {
+    if (!stream || ready) return
+    const id = window.setTimeout(() => giveUp(), readyLimit)
+    return () => window.clearTimeout(id)
+  }, [stream, ready])
 
   return <div className={'camera-view' + (bw ? ' bw' : '')}>
     <video ref={ref} className={camera.mirrored ? 'mirrored' : undefined} autoPlay playsInline muted aria-label="카메라 미리보기"

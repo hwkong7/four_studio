@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import type { PointerEvent } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
 import { Link } from 'react-router'
-import { PlainStrip } from '../components/Cut'
+import { CutCanvas, PlainStrip } from '../components/Cut'
 import { slotStyle } from '../components/Strip'
 import { photoPlacement, slots } from '../lib/studio/composition'
 import { useStudioStore } from '../store/studio'
@@ -10,7 +10,9 @@ import type { PhotoTransform } from '../types/studio'
 import { MissingWork } from './StudioLayout'
 
 const maxZoom = 3
+const keyStep = 0.1
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
 export function EditorPage() {
   const { photos, bw, setTransform, swapPhotos } = useStudioStore()
@@ -19,10 +21,11 @@ export function EditorPage() {
   const photo = photos[selected]
   const ready = photos.every(Boolean)
 
-  if (!ready || !photo) return <MissingWork message="편집할 사진이 네 장 필요해요" />
+  if (!ready || !photo) return <MissingWork message="다듬을 사진이 네 장 필요해요" />
 
   const { transform } = photo
   const placement = photoPlacement(photo, slots[selected])
+  const changed = transform.x !== 0 || transform.y !== 0 || transform.zoom !== 1
 
   function update(next: Partial<PhotoTransform>) {
     const merged = { ...transform, ...next }
@@ -31,13 +34,13 @@ export function EditorPage() {
     })
   }
 
-  function startDrag(event: PointerEvent<HTMLButtonElement>, index: number) {
-    if (index !== selected || !event.isPrimary) return
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary) return
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current = { x: event.clientX, y: event.clientY, transform }
   }
 
-  function moveDrag(event: PointerEvent<HTMLButtonElement>) {
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const start = drag.current
     if (!start || !event.isPrimary) return
     const unit = slots[selected].width / event.currentTarget.getBoundingClientRect().width
@@ -51,53 +54,52 @@ export function EditorPage() {
     drag.current = null
   }
 
-  function move(to: number) {
+  function moveByKey(event: KeyboardEvent) {
+    const arrow = arrows[event.key]
+    if (!arrow) return
+    event.preventDefault()
+    update({ x: transform.x + arrow[0] * keyStep, y: transform.y + arrow[1] * keyStep })
+  }
+
+  function reorder(to: number) {
     swapPhotos(selected, to)
     setSelected(to)
   }
-
-  const nudges = [
-    { label: '왼쪽으로', icon: '←', next: { x: transform.x - 0.1 }, enabled: placement.rangeX > 0 },
-    { label: '오른쪽으로', icon: '→', next: { x: transform.x + 0.1 }, enabled: placement.rangeX > 0 },
-    { label: '위로', icon: '↑', next: { y: transform.y - 0.1 }, enabled: placement.rangeY > 0 },
-    { label: '아래로', icon: '↓', next: { y: transform.y + 0.1 }, enabled: placement.rangeY > 0 },
-  ]
 
   return (
     <div className="studio editor">
       <PlainStrip photos={photos} bw={bw}>
         {slots.map((_, index) => (
-          <button key={index} type="button" className="cut-slot" aria-label={`${index + 1}번째 컷 선택`}
-            aria-pressed={selected === index} onClick={() => setSelected(index)}
-            onPointerDown={(event) => startDrag(event, index)} onPointerMove={moveDrag}
-            onPointerUp={stopDrag} onPointerCancel={stopDrag} style={slotStyle(index)} />
+          <button key={index} type="button" className="cut-slot" aria-label={`${index + 1}번째 사진 다듬기`}
+            aria-pressed={selected === index} onClick={() => setSelected(index)} style={slotStyle(index)} />
         ))}
       </PlainStrip>
       <section className="machine">
-        <h1>사진 위치를 맞춰요</h1>
-        <p>컷을 누르고 끌어서 옮겨요.</p>
-        <div className="editor-controls">
-          <h2 aria-live="polite">{selected + 1}번째 컷</h2>
-          <div className="zoom-row">
-            <button type="button" className="key" aria-label="축소" disabled={transform.zoom <= 1} onClick={() => update({ zoom: transform.zoom - 0.1 })}>−</button>
-            <input type="range" min={1} max={maxZoom} step={0.05} value={transform.zoom} aria-label="확대 정도"
-              aria-valuetext={Math.round(transform.zoom * 100) + '%'} onChange={(event) => update({ zoom: event.target.valueAsNumber })} />
-            <button type="button" className="key" aria-label="확대" disabled={transform.zoom >= maxZoom} onClick={() => update({ zoom: transform.zoom + 0.1 })}>+</button>
-          </div>
-          <div className="key-row">
-            {nudges.map(({ label, icon, next, enabled }) => (
-              <button key={label} type="button" className="key" aria-label={label + ' 이동'} disabled={!enabled} onClick={() => update(next)}>{icon}</button>
-            ))}
-            <button type="button" className="key" onClick={() => update(defaultTransform)}>처음 위치로</button>
-          </div>
-          <div className="key-row">
-            <button type="button" className="key" disabled={selected === 0} onClick={() => move(selected - 1)}>앞 컷과 바꾸기</button>
-            <button type="button" className="key" disabled={selected === photos.length - 1} onClick={() => move(selected + 1)}>뒤 컷과 바꾸기</button>
-          </div>
+        <div className="editor-title">
+          <h1>{selected + 1}번째 사진 다듬기</h1>
+          <p>그대로도 괜찮으면 바로 다음으로 가세요.</p>
+        </div>
+        <div className="crop" role="group" tabIndex={0} aria-label="사진 위치. 끌거나 방향키로 옮겨요."
+          onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onKeyDown={moveByKey}>
+          <CutCanvas photo={photo} bw={bw} />
+          <span>사진을 끌어서 옮겨요</span>
+        </div>
+        <label className="size">
+          <b>사진 크기</b>
+          <span>작게</span>
+          <input type="range" min={1} max={maxZoom} step={0.05} value={transform.zoom} aria-label="사진 크기"
+            aria-valuetext={Math.round(transform.zoom * 100) + '%'} onChange={(event) => update({ zoom: event.target.valueAsNumber })} />
+          <span>크게</span>
+        </label>
+        <div className="editor-order">
+          <b>사진 순서</b>
+          <button type="button" className="key" disabled={selected === 0} onClick={() => reorder(selected - 1)}>한 칸 위로</button>
+          <button type="button" className="key" disabled={selected === photos.length - 1} onClick={() => reorder(selected + 1)}>한 칸 아래로</button>
+          <button type="button" className="line-link" disabled={!changed} onClick={() => update(defaultTransform)}>처음대로 되돌리기</button>
         </div>
         <div className="editor-footer">
           <Link className="line-link" to="/studio/pick">사진 다시 고르기</Link>
-          <Link className="button primary" to="/studio/frames">다음, 프레임 고르기</Link>
+          <Link className="button primary" to="/studio/frames">다음</Link>
         </div>
       </section>
     </div>

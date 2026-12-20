@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router'
 import { logout } from './api/auth'
 import { framesQuery } from './api/catalog'
+import { RetryModal } from './components/Catalog'
 import { currentFrame } from './lib/catalog'
 import { frameTheme } from './lib/theme'
 import { LoginPage } from './pages/auth/LoginPage'
@@ -12,6 +13,8 @@ import { SignupPage } from './pages/auth/SignupPage'
 import { AlbumPage } from './pages/AlbumPage'
 import { HomePage } from './pages/HomePage'
 import { FramesPage } from './pages/FramesPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { PaymentPage } from './pages/PaymentPage'
 import { PickPage } from './pages/PickPage'
 import { StudioLayout } from './pages/StudioLayout'
 import { StudioPage } from './pages/StudioPage'
@@ -44,11 +47,11 @@ export default function App() {
   const atDoor = pathname === '/'
 
   useEffect(() => {
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', atDoor ? '#221c26' : wall)
-  }, [atDoor, wall])
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', wall)
+  }, [wall])
 
   return (
-    <div className={'wall' + (atDoor ? ' at-door' : '')} style={style}>
+    <div className="wall" style={style}>
       <ScrollToTop />
       <a className="skip-link" href="#main">본문 바로가기</a>
       <header className="site-header">
@@ -79,14 +82,16 @@ export default function App() {
             <Route path="photobooks" element={<BooksPage />} />
             <Route path="photobooks/:id" element={<BookPage />} />
           </Route>
+          <Route path="payment" element={<PaymentPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="signup" element={<SignupPage />} />
           <Route path="mail" element={<MailPage />} />
           <Route path="forgot-password" element={<ForgotPasswordPage />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
-          <Route path="*" element={<section className="state-panel"><h1>페이지를 찾을 수 없어요</h1><Link className="button primary" to="/">처음으로</Link></section>} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
+      <RetryModal />
     </div>
   )
 }

@@ -29,7 +29,7 @@ function PhotoPicker({ detail, onClose }: { detail: PhotoBookDetail; onClose: ()
 
   return <Modal title="네컷 넣기" onClose={onClose}>
     {photos.isPending && <p role="status">네컷을 가져오는 중이에요.</p>}
-    {photos.isError && <ErrorState message={errorMessage(photos.error, '네컷을 가져오지 못했어요.')} retry={() => void photos.refetch()} />}
+    {photos.isError && <ErrorState message={errorMessage(photos.error, '네컷을 가져오지 못했어요.')} retry={() => photos.refetch()} />}
     {available?.length === 0 && <p>{photos.data?.length ? '보관한 네컷이 모두 들어 있어요.' : '먼저 네컷을 나의 네컷에 보관해주세요.'}</p>}
     {!!available?.length && <div className="photo-picker">
       {available.map((photo, index) => <button key={photo.id} type="button" disabled={add.isPending} aria-pressed={selected.includes(photo.id)}
@@ -71,7 +71,7 @@ export function BookPage() {
     const missing = isAxiosError(detail.error) && [400, 404].includes(detail.error.response?.status ?? 0)
     return missing
       ? <section className="state-panel"><h1>포토북을 찾을 수 없어요</h1><Link className="button primary" to="/photobooks">포토북 목록으로</Link></section>
-      : <ErrorState message={errorMessage(detail.error, '포토북을 가져오지 못했어요.')} retry={() => void detail.refetch()} />
+      : <ErrorState message={errorMessage(detail.error, '포토북을 가져오지 못했어요.')} retry={() => detail.refetch()} />
   }
 
   const { book, items } = detail.data

@@ -6,7 +6,7 @@ import { useStudioStore } from '../../store/studio'
 import type { Frame } from '../../types/catalog'
 import { renderPng } from './composition'
 
-function resultFileName() {
+export function resultFileName() {
   const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format().replaceAll('-', '')
   return `four-studio-${date}-${crypto.randomUUID().slice(0, 8)}.png`
 }

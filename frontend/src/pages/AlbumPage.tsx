@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { AlbumHeading } from '../components/AlbumHeading'
 import { ErrorState, LoadingState } from '../components/Catalog'
+import { EmptyAlbum } from '../components/EmptyAlbum'
 import { PhotoLines } from '../components/PhotoLines'
 import { listAlbum, removeFromAlbum } from '../lib/album'
 import type { AlbumItem } from '../lib/album'
@@ -56,11 +57,14 @@ export function AlbumPage() {
     <div className="album">
       <AlbumHeading title={loggedIn ? '이 기기 앨범' : '내 앨범'} description={<>여기 넣은 사진은 이 기기에만 보관돼요.
         {!loggedIn && <> <Link className="line-link" to="/login" state={{ from: '/mypage' }}>로그인하고 나의 네컷 보기</Link></>}</>}>
-        <button type="button" className="button primary" onClick={shootAgain}>새로 찍기</button>
+        {items.length > 0 && <button type="button" className="button primary" onClick={shootAgain}>새로 찍기</button>}
       </AlbumHeading>
       {album.isPending && <LoadingState label="앨범을 여는 중이에요." />}
-      {album.isError && <ErrorState message="이 브라우저에서 앨범을 열지 못했어요." retry={() => void album.refetch()} />}
-      {album.isSuccess && items.length === 0 && <p className="album-empty">아직 걸린 사진이 없어요. 네컷을 찍고 ‘앨범에 넣기’를 눌러보세요.</p>}
+      {album.isError && <ErrorState message="이 브라우저에서 앨범을 열지 못했어요." retry={() => album.refetch()} />}
+      {album.isSuccess && items.length === 0 && <EmptyAlbum title="첫 네컷을 걸어볼까요?">
+        <p>네컷을 완성하고 ‘앨범에 넣기’를 누르면 이 줄에 걸려요.</p>
+        <button type="button" className="button primary" onClick={shootAgain}>첫 네컷 찍기</button>
+      </EmptyAlbum>}
       <PhotoLines items={items}>
         {(item, style) => <>
           <button type="button" className="hanging" style={style} aria-label={dateLabel(item.createdAt) + ' 넣은 사진 크게 보기'} onClick={() => open(item)}>

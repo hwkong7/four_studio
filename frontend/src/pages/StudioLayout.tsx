@@ -1,19 +1,24 @@
 import { useEffect } from 'react'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
+import { isLeaving } from '../lib/studio/draft'
+import { Progress } from '../components/Progress'
 import { useStudioStore } from '../store/studio'
 
 export function StudioLayout() {
   const hasShots = useStudioStore((state) => state.shots.length > 0)
+  const { pathname } = useLocation()
 
   // 사진은 메모리에만 있으므로 새로고침하거나 창을 닫기 전에 확인한다.
   useEffect(() => {
     if (!hasShots) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+    const warn = (event: BeforeUnloadEvent) => {
+      if (!isLeaving()) event.preventDefault()
+    }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [hasShots])
 
-  return <Outlet />
+  return <><Progress pathname={pathname} /><Outlet /></>
 }
 
 export function MissingWork({ message }: { message: string }) {

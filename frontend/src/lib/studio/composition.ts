@@ -158,6 +158,23 @@ export async function renderPng(artwork: FrameArtwork, photos: readonly (Composi
   return toPng(canvas)
 }
 
+// 프레임을 불러오지 못했을 때도 흰 종이에 담아 저장할 수 있게 한다.
+export async function renderPlainPng(photos: readonly (CompositionPhoto | null)[], bw = false) {
+  const canvas = document.createElement('canvas')
+  canvas.width = frameWidth * pngScale
+  canvas.height = frameHeight * pngScale
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('이 브라우저에서 사진을 합성할 수 없어요.')
+  context.scale(pngScale, pngScale)
+  context.fillStyle = '#fff'
+  context.fillRect(0, 0, frameWidth, frameHeight)
+  slots.forEach((slot, index) => {
+    const photo = photos[index]
+    if (photo) drawPhoto(context, photo, slot, bw)
+  })
+  return toPng(canvas)
+}
+
 // 한 컷만 프레임 색 테두리를 둘러 따로 저장한다.
 export async function renderCutPng(photo: CompositionPhoto, color: string, bw = false) {
   const border = 3

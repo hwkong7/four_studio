@@ -38,7 +38,7 @@ export function PhotoPage() {
   })
 
   if (photos.isPending) return <LoadingState label="네컷을 가져오는 중이에요." />
-  if (photos.isError) return <ErrorState message={errorMessage(photos.error, '네컷을 가져오지 못했어요.')} retry={() => void photos.refetch()} />
+  if (photos.isError) return <ErrorState message={errorMessage(photos.error, '네컷을 가져오지 못했어요.')} retry={() => photos.refetch()} />
   if (!photo) {
     return <section className="state-panel"><h1>네컷을 찾을 수 없어요</h1><Link className="button primary" to="/mypage">나의 네컷으로</Link></section>
   }
