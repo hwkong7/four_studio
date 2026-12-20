@@ -4,6 +4,10 @@ import { BrandMark } from './components/Catalog'
 import { HomePage } from './pages/HomePage'
 import { CollectionsPage } from './pages/CollectionsPage'
 import { CollectionPage } from './pages/CollectionPage'
+import { StudioLayout } from './pages/StudioLayout'
+import { StudioPage } from './pages/StudioPage'
+import { EditorPage } from './pages/EditorPage'
+import { ResultPage } from './pages/ResultPage'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -32,6 +36,11 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="collections" element={<CollectionsPage />} />
           <Route path="collections/:collectionId" element={<CollectionPage />} />
+          <Route path="studio/:frameId" element={<StudioLayout />}>
+            <Route index element={<StudioPage />} />
+            <Route path="edit" element={<EditorPage />} />
+            <Route path="result" element={<ResultPage />} />
+          </Route>
           <Route path="*" element={<section className="shell page"><h1>페이지를 찾을 수 없어요</h1><Link className="button primary" to="/">홈으로</Link></section>} />
         </Routes>
       </main>

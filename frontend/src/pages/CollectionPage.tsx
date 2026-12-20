@@ -52,7 +52,10 @@ export function CollectionPage() {
           </li>)}
         </ul>}
         <div aria-live="polite" className={allowed && selected ? 'notice selection-summary' : 'sr-only'}>
-          {allowed && selected ? `${selected.name} 프레임을 선택했어요. 촬영과 사진 가져오기는 준비 중이에요.` : ''}
+          {allowed && selected && <>
+            <span>{selected.name} 프레임을 선택했어요.</span>
+            <Link to={'/studio/' + selected.id} className="button primary">사진 고르기 <Arrow /></Link>
+          </>}
         </div>
       </>}
     </div>

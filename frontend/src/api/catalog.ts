@@ -43,6 +43,13 @@ export function collectionQuery(id: string) {
   })
 }
 
+export function frameQuery(id: string) {
+  return queryOptions({
+    queryKey: ['catalog', 'frames', id],
+    queryFn: async ({ signal }) => (await api.get<Frame>('frames/' + encodeURIComponent(id), { signal })).data,
+  })
+}
+
 export function collectionFramesQuery(id: string) {
   return queryOptions({
     queryKey: ['catalog', 'frames', 'collection', id],
