@@ -1,0 +1,26 @@
+# Render Blueprint. sync: false인 값은 Render 화면에서 직접 입력하고 저장소에는 적지 않는다.
+services:
+  - type: web
+    name: four-studio-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: master
+    healthCheckPath: /images/frames/pure-white.svg
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: supabase
+      - key: SERVER_FORWARD_HEADERS_STRATEGY # HTTPS 주소를 올바르게 인식한다.
+        value: framework
+      - key: SPRING_JPA_SHOW_SQL
+        value: "false"
+      - key: SUPABASE_DB_USERNAME
+        sync: false
+      - key: SUPABASE_DB_PASSWORD
+        sync: false
+      - key: SUPABASE_STORAGE_KEY
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: FOUR_STUDIO_CORS_ALLOWED_ORIGINS # Vercel 주소. 끝에 /를 붙이지 않는다.
+        sync: false

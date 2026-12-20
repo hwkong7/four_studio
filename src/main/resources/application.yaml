@@ -1,3 +1,6 @@
+server:
+  port: ${PORT:8080} # 배포 서버가 정해 주는 포트
+
 spring:
   application:
     name: four-studio

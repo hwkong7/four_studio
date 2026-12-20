@@ -1,0 +1,8 @@
+# 백엔드 빌드에 필요한 파일만 넣는다.
+*
+!gradlew
+!gradle
+!settings.gradle.kts
+!build.gradle.kts
+!src
+src/test
