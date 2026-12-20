@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import dog from '../assets/dog.svg'
 import { CameraCapture } from '../components/CameraCapture'
-import type { CameraProblem } from '../components/CameraCapture'
+import { CameraView } from '../components/CameraView'
 import { PhotoInput } from '../components/PhotoInput'
 import { sampleCuts } from '../lib/studio/samples'
+import { useCamera } from '../lib/studio/useCamera'
+import type { CameraProblem } from '../lib/studio/useCamera'
 import { useUpload } from '../lib/studio/useUpload'
 import { useStudioStore } from '../store/studio'
 import { CUT_COUNT, SHOT_COUNT } from '../types/studio'
@@ -18,17 +20,24 @@ export function StudioPage() {
   const { shots, bw, setBw, reset } = useStudioStore()
   const { upload, uploading, message } = useUpload()
   const [timer, setTimer] = useState(3)
-  const [shooting, setShooting] = useState(false)
+  const [step, setStep] = useState<'ready' | 'test' | 'shoot'>('ready')
   const [problem, setProblem] = useState<CameraProblem>()
   const full = shots.length >= SHOT_COUNT
+  const camera = useCamera(step !== 'ready', stop)
+  const testing = step === 'test'
 
-  function start() {
+  function stop(reason?: CameraProblem) {
+    setStep('ready')
+    setProblem(reason)
+  }
+
+  function openCamera() {
     if (full) {
       if (!confirmReset()) return
       reset()
     }
     setProblem(undefined)
-    setShooting(true)
+    setStep('test')
   }
 
   async function load(files: File[]) {
@@ -36,28 +45,27 @@ export function StudioPage() {
     if (count) void navigate('/studio/pick', { state: { notice } })
   }
 
-  if (shooting) {
-    return <CameraCapture timer={timer} onDone={() => void navigate('/studio/pick')}
-      onStop={(reason) => {
-        setShooting(false)
-        setProblem(reason)
-      }} />
+  if (step === 'shoot') {
+    return <CameraCapture camera={camera} timer={timer} onStop={stop} onDone={() => void navigate('/studio/pick')} />
   }
 
   return (
     <div className="inside">
       <section className="machine">
-        <h1>{full ? '여덟 컷을 다 찍었어요' : shots.length ? shots.length + '컷 찍었어요' : '찍을 준비 됐나요?'}</h1>
-        <div className={'camera-view' + (bw ? ' bw' : '')}>
+        <h1>{testing ? '화면에 잘 나오나요?' : full ? '여덟 컷을 다 찍었어요' : shots.length ? shots.length + '컷 찍었어요' : '찍을 준비 됐나요?'}</h1>
+        {testing ? <CameraView camera={camera} bw={bw} /> : <div className={'camera-view' + (bw ? ' bw' : '')}>
           {problem
             ? <div className="camera-problem" role="alert"><img src={dog} alt="" /><strong>{problem.title}</strong><span>{problem.help}</span></div>
             : <img className="camera-sample" src={sampleCuts} alt="포즈 예시 그림" />}
-        </div>
+        </div>}
+        {testing && <p>보이는 그대로 찍혀요. 얼굴 위치와 밝기를 확인하고 시작하세요.</p>}
         <div className="camera-controls">
-          {problem
-            ? <button type="button" className="button primary" onClick={start}>카메라 다시 켜기</button>
-            : <button type="button" className="shutter" disabled={uploading} onClick={start}>
-              <i aria-hidden="true" />{full ? '여덟 컷 다시 찍기' : shots.length ? '이어서 찍기' : '찍기 시작'}
+          {testing
+            ? <button type="button" className="shutter" disabled={!camera.stream || uploading} onClick={() => setStep('shoot')}>
+              <i aria-hidden="true" />{shots.length ? '이어서 찍기' : '찍기 시작'}
+            </button>
+            : <button type="button" className="button primary" disabled={uploading} onClick={openCamera}>
+              {full ? '여덟 컷 다시 찍기' : problem ? '카메라 다시 켜기' : '카메라 켜기'}
             </button>}
           <div className="camera-options">
             <div className="segment" role="group" aria-label="타이머">
@@ -70,6 +78,7 @@ export function StudioPage() {
             </div>
           </div>
         </div>
+        {testing && <button type="button" className="line-link camera-off" onClick={() => stop()}>카메라 끄기</button>}
         {message && <p className="notice" role="alert">{message}</p>}
         {shots.length >= CUT_COUNT && <Link className="button primary" to="/studio/pick">찍은 사진에서 고르기</Link>}
       </section>

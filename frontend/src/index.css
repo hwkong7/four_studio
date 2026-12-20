@@ -131,6 +131,7 @@ button:disabled { cursor: not-allowed; }
 .camera-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: flash .6s ease-out; }
 @keyframes flash { 0%, 15% { opacity: 1; } 100% { opacity: 0; } }
 .camera-switch { position: absolute; bottom: 12px; left: 12px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: #fff; font-size: 15px; font-weight: 800; }
+.camera-off { align-self: flex-start; }
 .camera-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 20px; }
 .shutter { display: flex; align-items: center; gap: 18px; border-radius: 42px; font-size: 20px; font-weight: 800; line-height: 1.3; }
 .shutter i { flex: none; width: 84px; height: 84px; border: 8px solid var(--ink); border-radius: 50%; background: var(--red); transition: transform .12s; }
