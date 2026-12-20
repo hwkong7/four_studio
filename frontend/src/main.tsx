@@ -6,7 +6,11 @@ import App from './App'
 import './index.css'
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 60_000, retry: false } },
+  defaultOptions: {
+    // 인터넷이 끊기면 기다리지 않고 바로 안내하고, 다시 연결되면 자동으로 불러온다.
+    queries: { staleTime: 60_000, retry: false, networkMode: 'always', refetchOnReconnect: true },
+    mutations: { networkMode: 'always' },
+  },
 })
 
 createRoot(document.getElementById('root')!).render(

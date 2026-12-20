@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { collectionsQuery, framesQuery } from '../api/catalog'
-import { ErrorState, LoadingState } from '../components/Catalog'
+import { Booth } from '../components/Booth'
+import { LoadingState } from '../components/Catalog'
 import { StripCanvas } from '../components/Strip'
 import { availabilityLabel, collectionName, currentFrame, frameAvailable, framesIn, priceLabel, sortCollections } from '../lib/catalog'
 import { usePrint } from '../lib/studio/usePrint'
@@ -17,8 +18,13 @@ export function FramesPage() {
 
   if (!photos.every(Boolean)) return <MissingWork message="프레임에 담을 사진이 네 장 필요해요" />
   if (collections.isError || frames.isError) {
-    return <ErrorState message="프레임을 불러오지 못했어요."
-      retry={() => void Promise.all([collections.refetch(), frames.refetch()])} />
+    const loading = collections.isFetching || frames.isFetching
+    return <Booth title="연결이 끊겼어요" say="신호가 안 잡혀요">
+      <p role="alert">프레임을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요. 사진은 그대로 있어요.</p>
+      <button type="button" className="button primary" disabled={loading}
+        onClick={() => void Promise.all([collections.refetch(), frames.refetch()])}>{loading ? '불러오는 중이에요' : '다시 불러오기'}</button>
+      <Link className="line-link" to="/">입구로 가기</Link>
+    </Booth>
   }
   if (!collections.data || !frames.data) return <LoadingState />
 

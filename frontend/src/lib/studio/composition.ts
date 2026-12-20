@@ -55,8 +55,8 @@ export async function loadFrameArtwork(value: string | null, signal: AbortSignal
     throw new Error('합성에 사용할 수 있는 프레임 이미지가 없어요.')
   }
 
-  const response = await fetch(source, { signal, credentials: 'omit', redirect: 'error' })
-  if (!response.ok) throw new Error('프레임 이미지를 불러오지 못했어요.')
+  const response = await fetch(source, { signal, credentials: 'omit', redirect: 'error' }).catch(() => null)
+  if (!response?.ok) throw new Error('프레임 이미지를 불러오지 못했어요. 연결을 확인하고 다시 눌러주세요.')
   const markup = await response.text()
   if (markup.length > 100_000 || /<!doctype|<!entity/i.test(markup)) throw new Error('지원하지 않는 프레임 이미지예요.')
   const svg = new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement

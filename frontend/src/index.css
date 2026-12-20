@@ -47,6 +47,21 @@ button:disabled { cursor: not-allowed; }
 
 .site-nav { display: flex; gap: 20px; }
 
+/* 부스 모양 안내 화면 */
+.booth-page { display: flex; flex: 1; flex-direction: column; justify-content: flex-end; }
+.booth-wrap { width: 100%; max-width: 1020px; margin: 0 auto; padding: 4px var(--pad) 0; }
+.booth-wrap h1 { width: 88%; margin: 0 auto; padding: 18px 0 14px; border-radius: 28px 28px 0 0; background: var(--ink); color: #f6e2a8; font-size: 52px; line-height: 1.1; text-align: center; }
+.booth { display: flex; gap: 22px; padding: 22px 22px 0; border-radius: 24px 24px 0 0; background: var(--frame); }
+.booth-window { position: relative; flex: 0 0 40%; min-height: 480px; overflow: hidden; border-top: 14px solid var(--red); border-radius: 18px 18px 0 0; background: var(--wall); color: var(--ink); }
+.booth-window::before, .booth-window::after { position: absolute; inset: 0 auto 0 0; width: 12%; background: repeating-linear-gradient(90deg, #f6e2a8 0 26px, #ebcd7e 26px 36px); content: ""; }
+.booth-window::after { right: 0; left: auto; }
+.booth-window img { position: absolute; bottom: 0; left: 50%; width: 62%; transform: translateX(-50%); }
+.booth-say { position: absolute; top: 78px; left: 50%; padding: 12px 22px; border-radius: 24px; background: #fff; font-family: var(--display); font-size: 26px; line-height: 1.25; white-space: nowrap; transform: translateX(-50%); }
+.booth-say::after { position: absolute; bottom: -7px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 3px; background: #fff; transform: rotate(45deg); content: ""; }
+.booth-panel { --primary: var(--ink); --on-primary: #fff; display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 16px; min-width: 0; padding: 28px 32px 16px; border-radius: 18px 18px 0 0; background: #fff; color: var(--ink); }
+.booth-panel .line-link { align-self: flex-start; }
+.booth-floor { height: 40px; background: var(--ink); }
+
 /* 로그인, 회원가입 */
 .auth { width: calc(100% - var(--pad) * 2); max-width: 460px; margin: auto; padding: 8px 0 40px; }
 .auth-curtain { height: 64px; border-top: 14px solid var(--red); border-radius: 28px 28px 0 0; background: repeating-linear-gradient(90deg, #f6e2a8 0 26px, #ebcd7e 26px 36px); }
@@ -235,7 +250,17 @@ button:disabled { cursor: not-allowed; }
   .picker-footer .button { flex: 1 1 100%; }
   .picker-back { order: 1; margin: 0 auto; }
 
-  .studio, .print { flex-direction: column; justify-content: flex-start; }
+  .booth-wrap h1 { padding: 16px 0 12px; font-size: 34px; }
+  .booth { flex-direction: column; gap: 12px; padding: 12px 12px 0; }
+  .booth-window { flex: none; min-height: 196px; border-radius: 18px; }
+  .booth-window::before, .booth-window::after { width: 10%; }
+  .booth-window img { width: 34%; }
+  .booth-say { top: 14px; padding: 8px 18px; font-size: 19px; }
+  .booth-panel { gap: 14px; padding: 20px 16px 10px; }
+  .booth-floor { height: 24px; }
+
+  .studio, .print { flex-direction: column; }
+  .studio { justify-content: flex-start; }
   .studio { gap: 20px; padding-bottom: 24px; }
   .machine { flex: none; gap: 14px; padding: 18px 16px; }
   .machine h1 { font-size: 27px; }
