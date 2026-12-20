@@ -1,9 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import axios from 'axios'
 import type { Collection, Frame } from '../types/catalog'
-
-const backendUrl = new URL(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080')
-const api = axios.create({ baseURL: new URL('/api/v1/', backendUrl).href, timeout: 60_000 })
+import { api, backendUrl } from './client'
 
 type CollectionResponse = Omit<Collection, 'isActive'> & { isActive?: boolean; active?: boolean }
 

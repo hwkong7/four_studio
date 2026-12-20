@@ -89,7 +89,9 @@ export function HomePage() {
       </div>
       <div className="door-floor">
         <p>프레임 고르고, 네 번 찍고, 내 사진으로 가져가요</p>
-        <p>로그인 없이 바로 찍을 수 있어요</p>
+        {frames.isError
+          ? <p role="alert">서버에 연결하지 못해 프레임을 불러오지 못했어요. <button type="button" className="line-link" onClick={() => void frames.refetch()}>다시 시도</button></p>
+          : <p>로그인 없이 바로 찍을 수 있어요</p>}
       </div>
     </div>
   )

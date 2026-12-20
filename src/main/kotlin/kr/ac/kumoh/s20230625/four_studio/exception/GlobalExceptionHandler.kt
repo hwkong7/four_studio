@@ -1,5 +1,6 @@
 package kr.ac.kumoh.s20230625.four_studio.exception
 
+import kr.ac.kumoh.s20230625.four_studio.service.AuthException
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -19,6 +20,16 @@ data class ErrorResponse(
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
+
+    @ExceptionHandler(AuthException::class)
+    fun handleAuth(e: AuthException): ResponseEntity<ErrorResponse> =
+        ResponseEntity.status(e.status).body(
+            ErrorResponse(
+                status = e.status.value(),
+                error = e.status.reasonPhrase,
+                message = e.message
+            )
+        )
 
     @ExceptionHandler(NoSuchElementException::class)
     fun handleNotFound(

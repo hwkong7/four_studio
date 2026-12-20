@@ -12,6 +12,9 @@ scalar:
   url: /v3/api-docs
 
 four-studio:
+  auth:
+    url: ${SUPABASE_URL:https://smvarozvkrsrifgwxkhb.supabase.co}
+    publishable-key: ${SUPABASE_PUBLISHABLE_KEY:}
   payments:
     enabled: ${FOUR_STUDIO_PAYMENTS_ENABLED:false}
     secret-key: ${TOSS_PAYMENTS_SECRET_KEY:}

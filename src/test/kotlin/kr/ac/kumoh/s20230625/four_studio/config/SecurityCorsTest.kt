@@ -1,5 +1,6 @@
 package kr.ac.kumoh.s20230625.four_studio.config
 
+import kr.ac.kumoh.s20230625.four_studio.controller.AuthController
 import kr.ac.kumoh.s20230625.four_studio.controller.CollectionController
 import kr.ac.kumoh.s20230625.four_studio.controller.FrameController
 import kr.ac.kumoh.s20230625.four_studio.domain.Frame
@@ -7,6 +8,7 @@ import kr.ac.kumoh.s20230625.four_studio.domain.FrameCollection
 import kr.ac.kumoh.s20230625.four_studio.exception.GlobalExceptionHandler
 import kr.ac.kumoh.s20230625.four_studio.repository.MemoryCollectionRepository
 import kr.ac.kumoh.s20230625.four_studio.repository.MemoryFrameRepository
+import kr.ac.kumoh.s20230625.four_studio.service.AuthService
 import kr.ac.kumoh.s20230625.four_studio.service.CollectionService
 import kr.ac.kumoh.s20230625.four_studio.service.FrameService
 import org.junit.jupiter.api.BeforeEach
@@ -17,6 +19,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Import
 import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.security.oauth2.jwt.JwtDecoder
 import org.springframework.security.web.FilterChainProxy
@@ -157,6 +160,18 @@ class SecurityCorsTest {
     }
 
     @Test
+    fun `가입 로그인 갱신은 JWT 없이 요청하고 로그아웃과 내 정보는 차단한다`() {
+        val credentials = """{"email":"user@example.com","password":"password"}"""
+        // 테스트 설정에는 Supabase 키가 없어, 보안 필터를 지난 요청은 503을 받는다.
+        mapOf("signup" to credentials, "login" to credentials, "refresh" to """{"refreshToken":"token"}""").forEach { (path, body) ->
+            mvc.perform(post("/api/v1/auth/$path").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isServiceUnavailable)
+        }
+        mvc.perform(post("/api/v1/auth/logout")).andExpect(status().isUnauthorized)
+        mvc.perform(get("/api/v1/auth/me")).andExpect(status().isUnauthorized)
+    }
+
+    @Test
     fun `환경변수가 비어 있으면 교차 출처를 허용하지 않는다`() {
         val request = MockHttpServletRequest("OPTIONS", "/api/v1/photos")
         val configuration = checkNotNull(SecurityConfig().apiCorsConfigurationSource("")
@@ -167,13 +182,16 @@ class SecurityCorsTest {
 
     @Configuration
     @EnableWebMvc
-    @Import(SecurityConfig::class, CollectionController::class, FrameController::class, GlobalExceptionHandler::class)
+    @Import(SecurityConfig::class, AuthController::class, CollectionController::class, FrameController::class, GlobalExceptionHandler::class)
     class WebConfig {
         @Bean
         fun jwtDecoder() = JwtDecoder { token ->
             org.springframework.security.oauth2.jwt.Jwt.withTokenValue(token)
                 .header("alg", "ES256").subject("25a08652-47a7-4605-8a6f-15dd1c21d44e").build()
         }
+        @Bean
+        fun authService() = AuthService("http://127.0.0.1:1", "")
+
         @Bean
         fun collections() = MemoryCollectionRepository().apply {
             save(FrameCollection(id = collectionId, name = "Basic", description = "기본 컬렉션", price = 0))

@@ -1,0 +1,128 @@
+package kr.ac.kumoh.s20230625.four_studio.service
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties
+import com.fasterxml.jackson.annotation.JsonProperty
+import kr.ac.kumoh.s20230625.four_studio.dto.AuthRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.SignupResponse
+import kr.ac.kumoh.s20230625.four_studio.dto.SupabaseTokenResponse
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.client.JdkClientHttpRequestFactory
+import org.springframework.stereotype.Service
+import org.springframework.web.client.RestClient
+import org.springframework.web.client.RestClientException
+import org.springframework.web.client.RestClientResponseException
+import java.net.http.HttpClient
+import java.time.Duration
+
+@Service
+class AuthService(
+    @Value("\${four-studio.auth.url}") url: String,
+    @Value("\${four-studio.auth.publishable-key}") publishableKey: String
+) {
+    private val configured = publishableKey.isNotBlank()
+    private val client = RestClient.builder()
+        .baseUrl(url.trimEnd('/') + "/auth/v1")
+        .requestFactory(JdkClientHttpRequestFactory(
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+        ).apply { setReadTimeout(Duration.ofSeconds(15)) })
+        .defaultHeader("apikey", publishableKey)
+        .build()
+
+    fun signup(request: AuthRequest): SignupResponse {
+        val email = validEmail(request.email)
+        require(request.password.length >= MIN_PASSWORD_LENGTH) { "비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상이어야 합니다." }
+
+        val result = request {
+            client.post().uri("/signup").contentType(MediaType.APPLICATION_JSON)
+                .body(mapOf("email" to email, "password" to request.password))
+                .retrieve().body(SupabaseSignupResponse::class.java)
+        }
+        // 이메일 확인을 켠 프로젝트에서는 토큰 없이 회원 정보만 돌아온다.
+        return SignupResponse(email, requiresEmailConfirmation = result.accessToken == null)
+    }
+
+    fun login(request: AuthRequest): SupabaseTokenResponse {
+        val email = validEmail(request.email)
+        require(request.password.isNotEmpty()) { "비밀번호를 입력해 주세요." }
+        return requestToken("password", mapOf("email" to email, "password" to request.password))
+    }
+
+    fun refresh(refreshToken: String): SupabaseTokenResponse {
+        require(refreshToken.isNotBlank()) { "갱신 토큰이 필요합니다." }
+        return requestToken("refresh_token", mapOf("refresh_token" to refreshToken))
+    }
+
+    fun logout(accessToken: String) {
+        try {
+            request {
+                client.post().uri("/logout?scope=local").headers { it.setBearerAuth(accessToken) }
+                    .retrieve().toBodilessEntity()
+            }
+        } catch (e: AuthException) {
+            // 이미 끝난 세션이면 로그아웃된 것으로 본다.
+            if (e.status != HttpStatus.UNAUTHORIZED) throw e
+        }
+    }
+
+    private fun requestToken(grantType: String, body: Map<String, String>): SupabaseTokenResponse = request {
+        client.post().uri("/token?grant_type={type}", grantType).contentType(MediaType.APPLICATION_JSON)
+            .body(body).retrieve().body(SupabaseTokenResponse::class.java)
+    }
+
+    private fun validEmail(value: String): String = value.trim().also {
+        require(EMAIL.matches(it)) { "이메일 형식이 올바르지 않습니다." }
+    }
+
+    private fun <T : Any> request(action: () -> T?): T {
+        if (!configured) {
+            throw AuthException(HttpStatus.SERVICE_UNAVAILABLE, "로그인 서버 설정이 필요합니다.")
+        }
+        return try {
+            action() ?: throw unavailable()
+        } catch (e: RestClientResponseException) {
+            throw toAuthException(e)
+        } catch (_: RestClientException) {
+            throw unavailable()
+        }
+    }
+
+    // 외부 응답을 그대로 노출하지 않고 사용자에게 필요한 내용만 전달한다.
+    private fun toAuthException(e: RestClientResponseException): AuthException {
+        val code = runCatching { e.getResponseBodyAs(SupabaseError::class.java)?.errorCode }.getOrNull()
+        return when {
+            code == "invalid_credentials" ->
+                AuthException(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 맞지 않습니다.")
+            code == "email_not_confirmed" ->
+                AuthException(HttpStatus.FORBIDDEN, "메일함에서 이메일 인증을 먼저 완료해 주세요.")
+            code == "weak_password" ->
+                AuthException(HttpStatus.BAD_REQUEST, "더 길고 복잡한 비밀번호를 사용해 주세요.")
+            code in setOf("user_already_exists", "email_exists", "email_address_invalid", "validation_failed") ->
+                AuthException(HttpStatus.BAD_REQUEST, "이 이메일로 가입할 수 없습니다. 이미 가입했다면 로그인해 주세요.")
+            code in setOf("signup_disabled", "email_provider_disabled") ->
+                AuthException(HttpStatus.FORBIDDEN, "지금은 가입할 수 없습니다.")
+            e.statusCode.value() == 429 ->
+                AuthException(HttpStatus.TOO_MANY_REQUESTS, "요청이 많습니다. 잠시 뒤 다시 시도해 주세요.")
+            code in setOf("refresh_token_not_found", "refresh_token_already_used", "session_not_found", "session_expired", "bad_jwt") ->
+                AuthException(HttpStatus.UNAUTHORIZED, "다시 로그인해 주세요.")
+            else -> unavailable()
+        }
+    }
+
+    private fun unavailable() =
+        AuthException(HttpStatus.BAD_GATEWAY, "로그인 서버에 연결할 수 없습니다. 잠시 뒤 다시 시도해 주세요.")
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private data class SupabaseSignupResponse(@param:JsonProperty("access_token") val accessToken: String?)
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private data class SupabaseError(@param:JsonProperty("error_code") val errorCode: String?)
+
+    private companion object {
+        const val MIN_PASSWORD_LENGTH = 6
+        val EMAIL = Regex("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")
+    }
+}
+
+class AuthException(val status: HttpStatus, override val message: String) : RuntimeException(message)
