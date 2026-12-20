@@ -87,6 +87,12 @@ class SecurityConfig {
 
         return UrlBasedCorsConfigurationSource().apply {
             registerCorsConfiguration("/api/v1/**", configuration)
+            // 편집 화면에서 공개 SVG를 읽어 브라우저 Canvas에 합성한다.
+            registerCorsConfiguration("/images/frames/**", CorsConfiguration().apply {
+                this.allowedOrigins = origins
+                allowedMethods = listOf("GET", "OPTIONS")
+                allowCredentials = false
+            })
         }
     }
 }

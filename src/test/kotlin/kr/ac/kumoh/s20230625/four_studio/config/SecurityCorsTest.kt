@@ -138,6 +138,25 @@ class SecurityCorsTest {
     }
 
     @Test
+    fun `등록된 Origin만 공개 프레임 SVG를 합성에 사용할 수 있다`() {
+        val path = "/images/frames/pure-white.svg"
+        mvc.perform(options(path)
+            .header(HttpHeaders.ORIGIN, DEVELOPMENT_ORIGIN)
+            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+            .andExpect(status().isOk)
+            .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, DEVELOPMENT_ORIGIN))
+            .andExpect(header().doesNotExist(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS))
+        mvc.perform(options(path)
+            .header(HttpHeaders.ORIGIN, "https://other.example.test")
+            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+            .andExpect(status().isForbidden)
+        mvc.perform(options(path)
+            .header(HttpHeaders.ORIGIN, DEVELOPMENT_ORIGIN)
+            .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+            .andExpect(status().isForbidden)
+    }
+
+    @Test
     fun `환경변수가 비어 있으면 교차 출처를 허용하지 않는다`() {
         val request = MockHttpServletRequest("OPTIONS", "/api/v1/photos")
         val configuration = checkNotNull(SecurityConfig().apiCorsConfigurationSource("")
