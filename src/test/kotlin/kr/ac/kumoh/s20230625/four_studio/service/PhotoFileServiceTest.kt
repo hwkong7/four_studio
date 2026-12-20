@@ -2,6 +2,7 @@ package kr.ac.kumoh.s20230625.four_studio.service
 
 import kr.ac.kumoh.s20230625.four_studio.domain.Photo
 import kr.ac.kumoh.s20230625.four_studio.controller.PhotoFileController
+import kr.ac.kumoh.s20230625.four_studio.exception.GlobalExceptionHandler
 import kr.ac.kumoh.s20230625.four_studio.repository.FrameRepository
 import kr.ac.kumoh.s20230625.four_studio.repository.PhotoBookItemRepository
 import kr.ac.kumoh.s20230625.four_studio.repository.PhotoRepository
@@ -15,8 +16,10 @@ import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver
 import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.header
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.transaction.PlatformTransactionManager
@@ -57,6 +60,35 @@ class PhotoFileServiceTest {
             assertEquals("/api/v1/photos/${photos.findAllByUserId(owner).single().id}", result.response.getHeader("Location"))
         } finally {
             SecurityContextHolder.clearContext()
+        }
+    }
+
+    @Test
+    fun `서명 URL은 소유자에게만 발급하고 캐시를 금지한다`() {
+        val service = service(FakeStorage())
+        val owner = UUID.randomUUID()
+        val photo = service.upload(owner, frames.findAll().first().id, png())
+        val mvc = MockMvcBuilders.standaloneSetup(PhotoFileController(service))
+            .setControllerAdvice(GlobalExceptionHandler())
+            .setCustomArgumentResolvers(AuthenticationPrincipalArgumentResolver())
+            .build()
+        val request = get("/api/v1/photos/{id}/download-url", photo.id)
+        try {
+            mvc.perform(request).andExpect(status().isUnauthorized)
+            val otherJwt = Jwt.withTokenValue("other-token").header("alg", "ES256")
+                .subject(UUID.randomUUID().toString()).build()
+            SecurityContextHolder.getContext().authentication = JwtAuthenticationToken(otherJwt)
+            mvc.perform(request).andExpect(status().isNotFound)
+
+            val ownerJwt = Jwt.withTokenValue("owner-token").header("alg", "ES256").subject(owner.toString()).build()
+            SecurityContextHolder.getContext().authentication = JwtAuthenticationToken(ownerJwt)
+            mvc.perform(request)
+                .andExpect(status().isOk)
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.url").value("https://example.test/$owner/${photo.id}.png?expires=60"))
+        } finally {
+            SecurityContextHolder.clearContext()
+            service.delete(photo.id, owner)
         }
     }
 

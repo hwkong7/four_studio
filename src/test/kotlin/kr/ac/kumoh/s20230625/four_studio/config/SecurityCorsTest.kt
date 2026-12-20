@@ -1,5 +1,14 @@
 package kr.ac.kumoh.s20230625.four_studio.config
 
+import kr.ac.kumoh.s20230625.four_studio.controller.CollectionController
+import kr.ac.kumoh.s20230625.four_studio.controller.FrameController
+import kr.ac.kumoh.s20230625.four_studio.domain.Frame
+import kr.ac.kumoh.s20230625.four_studio.domain.FrameCollection
+import kr.ac.kumoh.s20230625.four_studio.exception.GlobalExceptionHandler
+import kr.ac.kumoh.s20230625.four_studio.repository.MemoryCollectionRepository
+import kr.ac.kumoh.s20230625.four_studio.repository.MemoryFrameRepository
+import kr.ac.kumoh.s20230625.four_studio.service.CollectionService
+import kr.ac.kumoh.s20230625.four_studio.service.FrameService
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -19,15 +28,16 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.*
 import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
-import org.springframework.web.bind.annotation.GetMapping
-import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.context.WebApplicationContext
 import org.springframework.web.servlet.config.annotation.EnableWebMvc
+import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 private const val DEVELOPMENT_ORIGIN = "http://localhost:5173"
 private const val DEPLOYMENT_ORIGIN = "https://studio.example.test"
+private val collectionId = UUID.fromString("cc0087fe-5cc2-44b9-bec6-305686a6dc3b")
+private val frameId = UUID.fromString("ea8b738a-71e9-4580-898c-33d291cbdf86")
 
 @SpringJUnitWebConfig(SecurityCorsTest.WebConfig::class)
 @ActiveProfiles("supabase")
@@ -85,6 +95,49 @@ class SecurityCorsTest {
     }
 
     @Test
+    fun `비회원이 컬렉션과 프레임 목록 및 상세를 조회한다`() {
+        mvc.perform(get("/api/v1/collections"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].id").value(collectionId.toString()))
+        mvc.perform(get("/api/v1/collections/{id}", collectionId))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.name").value("Basic"))
+        mvc.perform(get("/api/v1/frames"))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].id").value(frameId.toString()))
+        mvc.perform(get("/api/v1/frames/{id}", frameId))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.collectionId").value(collectionId.toString()))
+        mvc.perform(get("/api/v1/frames/collection/{id}", collectionId))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].name").value("Pure White"))
+    }
+
+    @Test
+    fun `없는 컬렉션과 프레임은 404를 반환한다`() {
+        val missing = UUID.randomUUID()
+        listOf("/api/v1/collections/{id}", "/api/v1/frames/{id}", "/api/v1/frames/collection/{id}").forEach { path ->
+            mvc.perform(get(path, missing)).andExpect(status().isNotFound)
+        }
+    }
+
+    @Test
+    fun `회원의 컬렉션 및 프레임 등록 수정 삭제를 차단한다`() {
+        val requests = listOf(
+            post("/api/v1/collections"),
+            put("/api/v1/collections/{id}", collectionId),
+            delete("/api/v1/collections/{id}", collectionId),
+            post("/api/v1/frames"),
+            put("/api/v1/frames/{id}", frameId),
+            delete("/api/v1/frames/{id}", frameId)
+        )
+        requests.forEach { request ->
+            mvc.perform(request.header(HttpHeaders.AUTHORIZATION, "Bearer test-token"))
+                .andExpect(status().isForbidden)
+        }
+    }
+
+    @Test
     fun `환경변수가 비어 있으면 교차 출처를 허용하지 않는다`() {
         val request = MockHttpServletRequest("OPTIONS", "/api/v1/photos")
         val configuration = checkNotNull(SecurityConfig().apiCorsConfigurationSource("")
@@ -95,18 +148,30 @@ class SecurityCorsTest {
 
     @Configuration
     @EnableWebMvc
-    @Import(SecurityConfig::class, PublicCollectionEndpoint::class)
+    @Import(SecurityConfig::class, CollectionController::class, FrameController::class, GlobalExceptionHandler::class)
     class WebConfig {
         @Bean
         fun jwtDecoder() = JwtDecoder { token ->
             org.springframework.security.oauth2.jwt.Jwt.withTokenValue(token)
                 .header("alg", "ES256").subject("25a08652-47a7-4605-8a6f-15dd1c21d44e").build()
         }
-    }
+        @Bean
+        fun collections() = MemoryCollectionRepository().apply {
+            save(FrameCollection(id = collectionId, name = "Basic", description = "기본 컬렉션", price = 0))
+        }
 
-    @RestController
-    class PublicCollectionEndpoint {
-        @GetMapping("/api/v1/collections")
-        fun findAll(): List<String> = emptyList()
+        @Bean
+        fun frames() = MemoryFrameRepository().apply {
+            save(Frame(id = frameId, collectionId = collectionId, name = "Pure White",
+                description = "흰색 프레임", backgroundColor = "#FFFFFF"))
+        }
+
+        @Bean
+        fun collectionService(collections: MemoryCollectionRepository, frames: MemoryFrameRepository) =
+            CollectionService(collections, frames)
+
+        @Bean
+        fun frameService(collections: MemoryCollectionRepository, frames: MemoryFrameRepository) =
+            FrameService(frames, collections)
     }
 }
