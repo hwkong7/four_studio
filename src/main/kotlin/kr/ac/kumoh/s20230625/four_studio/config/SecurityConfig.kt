@@ -1,13 +1,18 @@
 package kr.ac.kumoh.s20230625.four_studio.config
 
+import org.springframework.beans.factory.annotation.Qualifier
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.annotation.Profile
 import org.springframework.http.HttpMethod
+import org.springframework.http.HttpHeaders
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
 import org.springframework.security.web.SecurityFilterChain
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 @Configuration
 @EnableWebSecurity
@@ -15,9 +20,13 @@ import org.springframework.security.web.SecurityFilterChain
 class SecurityConfig {
 
     @Bean
-    fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
+    fun securityFilterChain(
+        http: HttpSecurity,
+        @Qualifier("apiCorsConfigurationSource") corsSource: UrlBasedCorsConfigurationSource
+    ): SecurityFilterChain {
 
         http
+            .cors { it.configurationSource(corsSource) }
             .csrf { it.disable() }
 
             .sessionManagement {
@@ -59,5 +68,25 @@ class SecurityConfig {
             }
 
         return http.build()
+    }
+
+    @Bean
+    fun apiCorsConfigurationSource(
+        @Value("\${FOUR_STUDIO_CORS_ALLOWED_ORIGINS:}") allowedOrigins: String
+    ): UrlBasedCorsConfigurationSource {
+        val origins = allowedOrigins.split(',').map(String::trim).filter(String::isNotEmpty).distinct()
+        require(origins.none { '*' in it }) { "CORS 허용 Origin에 와일드카드를 사용할 수 없습니다." }
+
+        val configuration = CorsConfiguration().apply {
+            this.allowedOrigins = origins
+            allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS")
+            allowedHeaders = listOf(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE)
+            exposedHeaders = listOf(HttpHeaders.LOCATION)
+            allowCredentials = false
+        }
+
+        return UrlBasedCorsConfigurationSource().apply {
+            registerCorsConfiguration("/api/v1/**", configuration)
+        }
     }
 }
