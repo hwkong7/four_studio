@@ -50,7 +50,8 @@ class SecurityConfig {
                         "/api/v1/collections",
                         "/api/v1/collections/**",
                         "/api/v1/frames",
-                        "/api/v1/frames/**"
+                        "/api/v1/frames/**",
+                        "/api/v1/auth/google"
                     ).permitAll()
 
                     .requestMatchers(
@@ -64,6 +65,7 @@ class SecurityConfig {
                         HttpMethod.POST,
                         "/api/v1/auth/signup",
                         "/api/v1/auth/login",
+                        "/api/v1/auth/google",
                         "/api/v1/auth/refresh",
                         "/api/v1/auth/resend",
                         "/api/v1/auth/forgot-password"

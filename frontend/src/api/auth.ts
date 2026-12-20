@@ -17,6 +17,15 @@ export async function login(request: AuthRequest) {
   useAuthStore.getState().setTokens(data)
 }
 
+export async function googleLoginUrl() {
+  return (await api.get<{ url: string }>('auth/google')).data.url
+}
+
+export async function googleLogin(code: string, codeVerifier: string) {
+  const { data } = await api.post<Tokens>('auth/google', { code, codeVerifier })
+  useAuthStore.getState().setTokens(data)
+}
+
 export async function signup(request: AuthRequest & { nickname: string }) {
   return (await api.post<SignupResponse>('auth/signup', request)).data
 }

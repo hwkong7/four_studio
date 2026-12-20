@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import kr.ac.kumoh.s20230625.four_studio.dto.AuthEmailRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.AuthRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.GoogleLoginRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.GoogleLoginResponse
 import kr.ac.kumoh.s20230625.four_studio.dto.PasswordRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.RefreshTokenRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.SignupRequest
@@ -55,6 +57,15 @@ class AuthController(private val service: AuthService) {
     @Operation(summary = "이메일 로그인")
     fun login(@RequestBody request: AuthRequest): ResponseEntity<SupabaseTokenResponse> =
         ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.login(request))
+
+    @GetMapping("/google")
+    @Operation(summary = "구글 로그인 시작 주소 조회")
+    fun googleLoginUrl(): GoogleLoginResponse = service.googleLoginUrl()
+
+    @PostMapping("/google")
+    @Operation(summary = "구글 로그인 완료", description = "구글에서 돌아올 때 받은 일회용 코드를 토큰으로 바꾼다.")
+    fun googleLogin(@RequestBody request: GoogleLoginRequest): ResponseEntity<SupabaseTokenResponse> =
+        ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.googleLogin(request))
 
     @PostMapping("/refresh")
     @Operation(summary = "토큰 갱신")

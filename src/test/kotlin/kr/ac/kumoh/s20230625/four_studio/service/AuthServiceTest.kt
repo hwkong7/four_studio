@@ -2,6 +2,7 @@ package kr.ac.kumoh.s20230625.four_studio.service
 
 import com.sun.net.httpserver.HttpServer
 import kr.ac.kumoh.s20230625.four_studio.dto.AuthRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.GoogleLoginRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.SignupRequest
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
@@ -76,6 +77,26 @@ class AuthServiceTest {
 
         fail(403, "session_not_found")
         service.logout("access")
+    }
+
+    @Test
+    fun `구글 로그인을 켠 경우에만 시작 주소를 주고 코드를 토큰으로 바꾼다`() {
+        response = """{"external":{"google":false,"email":true},"disable_signup":false}"""
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, assertThrows<AuthException> { service.googleLoginUrl() }.status)
+
+        response = """{"external":{"google":true,"email":true},"disable_signup":false}"""
+        assertTrue(service.googleLoginUrl().url.endsWith("/auth/v1/authorize?provider=google"))
+        assertEquals("/auth/v1/settings", requestedUri)
+
+        response = TOKENS
+        assertEquals("access", service.googleLogin(GoogleLoginRequest("code", "verifier")).accessToken)
+        assertEquals("/auth/v1/token?grant_type=pkce", requestedUri)
+        assertContains(requestBody, "\"auth_code\":\"code\"")
+        assertContains(requestBody, "\"code_verifier\":\"verifier\"")
+
+        fail(400, "bad_code_verifier")
+        assertEquals(HttpStatus.UNAUTHORIZED,
+            assertThrows<AuthException> { service.googleLogin(GoogleLoginRequest("code", "wrong")) }.status)
     }
 
     @Test

@@ -3,6 +3,8 @@ package kr.ac.kumoh.s20230625.four_studio.service
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import kr.ac.kumoh.s20230625.four_studio.dto.AuthRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.GoogleLoginRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.GoogleLoginResponse
 import kr.ac.kumoh.s20230625.four_studio.dto.SignupRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.SignupResponse
 import kr.ac.kumoh.s20230625.four_studio.dto.SupabaseTokenResponse
@@ -23,8 +25,9 @@ class AuthService(
     @Value("\${four-studio.auth.publishable-key}") publishableKey: String
 ) {
     private val configured = publishableKey.isNotBlank()
+    private val authUrl = url.trimEnd('/') + "/auth/v1"
     private val client = RestClient.builder()
-        .baseUrl(url.trimEnd('/') + "/auth/v1")
+        .baseUrl(authUrl)
         .requestFactory(JdkClientHttpRequestFactory(
             HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
         ).apply { setReadTimeout(Duration.ofSeconds(15)) })
@@ -64,6 +67,20 @@ class AuthService(
         val email = validEmail(request.email)
         require(request.password.isNotEmpty()) { "비밀번호를 입력해 주세요." }
         return requestToken("password", mapOf("email" to email, "password" to request.password))
+    }
+
+    // Supabase에서 구글 로그인을 켜기 전에는 오류 화면으로 보내지 않고 미리 안내한다.
+    fun googleLoginUrl(): GoogleLoginResponse {
+        val settings = request { client.get().uri("/settings").retrieve().body(SupabaseSettings::class.java) }
+        if (settings.external?.get("google") != true) {
+            throw AuthException(HttpStatus.SERVICE_UNAVAILABLE, "구글 로그인은 아직 준비 중이에요. 이메일로 로그인해 주세요.")
+        }
+        return GoogleLoginResponse("$authUrl/authorize?provider=google")
+    }
+
+    fun googleLogin(request: GoogleLoginRequest): SupabaseTokenResponse {
+        require(request.code.isNotBlank() && request.codeVerifier.isNotBlank()) { "구글 로그인 정보가 필요합니다." }
+        return requestToken("pkce", mapOf("auth_code" to request.code, "code_verifier" to request.codeVerifier))
     }
 
     fun refresh(refreshToken: String): SupabaseTokenResponse {
@@ -134,6 +151,8 @@ class AuthService(
                 AuthException(HttpStatus.BAD_REQUEST, "지금은 이 주소로 메일을 보낼 수 없습니다.")
             code in setOf("signup_disabled", "email_provider_disabled") ->
                 AuthException(HttpStatus.FORBIDDEN, "지금은 가입할 수 없습니다.")
+            code in setOf("flow_state_not_found", "flow_state_expired", "bad_code_verifier") ->
+                AuthException(HttpStatus.UNAUTHORIZED, "로그인 시간이 지났습니다. 구글 로그인을 다시 시도해 주세요.")
             e.statusCode.value() == 429 ->
                 AuthException(HttpStatus.TOO_MANY_REQUESTS, "요청이 많습니다. 잠시 뒤 다시 시도해 주세요.")
             code in setOf("refresh_token_not_found", "refresh_token_already_used", "session_not_found", "session_expired", "bad_jwt") ->
@@ -147,6 +166,9 @@ class AuthService(
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     private data class SupabaseSignupResponse(@param:JsonProperty("access_token") val accessToken: String?)
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private data class SupabaseSettings(@param:JsonProperty("external") val external: Map<String, Boolean>?)
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     private data class SupabaseError(@param:JsonProperty("error_code") val errorCode: String?)

@@ -28,6 +28,14 @@ data class RefreshTokenRequest(val refreshToken: String) {
     override fun toString() = "RefreshTokenRequest"
 }
 
+@Schema(description = "구글 로그인 시작 주소")
+data class GoogleLoginResponse(val url: String)
+
+@Schema(description = "구글 로그인 완료 요청")
+data class GoogleLoginRequest(val code: String, val codeVerifier: String) {
+    override fun toString() = "GoogleLoginRequest"
+}
+
 @Schema(description = "로그인 토큰")
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class SupabaseTokenResponse(
