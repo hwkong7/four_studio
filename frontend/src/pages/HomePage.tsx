@@ -20,7 +20,7 @@ export function HomePage() {
         <div className="hero-copy">
           <p className="eyebrow"><span /> 네컷공방</p>
           <h1>소중한 순간을,<br />나만의 <em>네컷으로.</em></h1>
-          <p className="hero-description">오늘의 기분에 어울리는 프레임을 골라보세요.<br className="desktop-break" /> 가족과 함께, 반려동물과 함께, 혼자서도 좋아요.</p>
+          <p className="hero-description">프레임을 골라보세요.<br className="desktop-break" /> 가족과 함께, 반려동물과 함께, 혼자서도 좋아요.</p>
           <Link to="/collections" className="button primary">프레임 고르기 <Arrow /></Link>
         </div>
         <div className="hero-art">
