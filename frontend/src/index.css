@@ -134,6 +134,17 @@ button { cursor: pointer; }
 .file-button:focus-within { outline: 3px solid #956151; outline-offset: 4px; }
 .file-button { cursor: pointer; }
 .file-button:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+.studio-actions .file-button { flex: 1 1 180px; }
+.camera { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--paper); scroll-margin-top: 12px; }
+.camera-heading { display: flex; align-items: center; justify-content: space-between; font-weight: 850; }
+.camera-heading strong { font-size: 1.5rem; color: var(--accent); }
+.camera-view { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 8px; background: #2c2927; }
+.camera-view video { width: 100%; height: 100%; object-fit: cover; }
+.camera-view video.mirrored { transform: scaleX(-1); }
+.camera-count, .camera-wait { position: absolute; inset: 0; display: grid; place-content: center; color: white; }
+.camera-count { font-size: clamp(5rem, 22vw, 8rem); font-weight: 900; text-shadow: 0 2px 14px #000a; }
+.camera-timer { display: flex; flex-wrap: wrap; gap: 6px; }
+.camera-timer .button { flex: 1; padding-inline: 8px; }
 .editor-controls { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--edge); border-radius: 12px; background: var(--paper); }
 .editor-controls h2 { font-weight: 850; }
 .zoom-row { display: flex; align-items: center; gap: 10px; }
