@@ -161,14 +161,19 @@ class SecurityCorsTest {
 
     @Test
     fun `가입 로그인 갱신은 JWT 없이 요청하고 로그아웃과 내 정보는 차단한다`() {
-        val credentials = """{"email":"user@example.com","password":"password"}"""
+        val credentials = """{"nickname":"네컷이","email":"user@example.com","password":"password"}"""
         // 테스트 설정에는 Supabase 키가 없어, 보안 필터를 지난 요청은 503을 받는다.
-        mapOf("signup" to credentials, "login" to credentials, "refresh" to """{"refreshToken":"token"}""").forEach { (path, body) ->
+        mapOf(
+            "signup" to credentials, "login" to credentials, "resend" to credentials, "forgot-password" to credentials,
+            "refresh" to """{"refreshToken":"token"}"""
+        ).forEach { (path, body) ->
             mvc.perform(post("/api/v1/auth/$path").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isServiceUnavailable)
         }
         mvc.perform(post("/api/v1/auth/logout")).andExpect(status().isUnauthorized)
         mvc.perform(get("/api/v1/auth/me")).andExpect(status().isUnauthorized)
+        mvc.perform(put("/api/v1/auth/password").contentType(MediaType.APPLICATION_JSON).content("""{"password":"password"}"""))
+            .andExpect(status().isUnauthorized)
     }
 
     @Test

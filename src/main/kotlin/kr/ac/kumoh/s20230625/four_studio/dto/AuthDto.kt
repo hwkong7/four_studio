@@ -4,10 +4,23 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import io.swagger.v3.oas.annotations.media.Schema
 
-@Schema(description = "이메일 회원가입·로그인 요청")
+@Schema(description = "이메일 회원가입 요청")
+data class SignupRequest(val nickname: String, val email: String, val password: String) {
+    override fun toString() = "SignupRequest"
+}
+
+@Schema(description = "이메일 로그인 요청")
 data class AuthRequest(val email: String, val password: String) {
     // 비밀번호가 로그에 남지 않게 한다.
     override fun toString() = "AuthRequest"
+}
+
+@Schema(description = "인증 메일 요청")
+data class AuthEmailRequest(val email: String)
+
+@Schema(description = "새 비밀번호 요청")
+data class PasswordRequest(val password: String) {
+    override fun toString() = "PasswordRequest"
 }
 
 @Schema(description = "토큰 갱신 요청")

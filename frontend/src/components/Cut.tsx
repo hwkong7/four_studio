@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { drawCut } from '../lib/studio/composition'
-import type { StudioPhoto } from '../types/studio'
+import type { CompositionPhoto, StudioPhoto } from '../types/studio'
 import { slotStyle } from './Strip'
 
-export function CutCanvas({ photo, bw }: { photo: StudioPhoto; bw: boolean }) {
+export function CutCanvas({ photo, bw }: { photo: CompositionPhoto; bw: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     if (canvas.current) drawCut(canvas.current, photo, bw)

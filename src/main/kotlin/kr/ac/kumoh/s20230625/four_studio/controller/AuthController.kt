@@ -3,8 +3,11 @@ package kr.ac.kumoh.s20230625.four_studio.controller
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
+import kr.ac.kumoh.s20230625.four_studio.dto.AuthEmailRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.AuthRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.PasswordRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.RefreshTokenRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.SignupRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.SignupResponse
 import kr.ac.kumoh.s20230625.four_studio.dto.SupabaseTokenResponse
 import kr.ac.kumoh.s20230625.four_studio.service.AuthService
@@ -15,6 +18,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
@@ -28,7 +32,24 @@ class AuthController(private val service: AuthService) {
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "이메일 회원가입")
-    fun signup(@RequestBody request: AuthRequest): SignupResponse = service.signup(request)
+    fun signup(@RequestBody request: SignupRequest): SignupResponse = service.signup(request)
+
+    @PostMapping("/resend")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "가입 확인 메일 다시 보내기")
+    fun resend(@RequestBody request: AuthEmailRequest) = service.resendSignupEmail(request.email)
+
+    @PostMapping("/forgot-password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "비밀번호 재설정 메일 보내기")
+    fun forgotPassword(@RequestBody request: AuthEmailRequest) = service.sendPasswordEmail(request.email)
+
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "비밀번호 변경", description = "재설정 메일의 링크로 받은 토큰이나 로그인 토큰이 필요하다.")
+    @SecurityRequirement(name = "bearerAuth")
+    fun changePassword(@AuthenticationPrincipal jwt: Jwt, @RequestBody request: PasswordRequest) =
+        service.changePassword(jwt.tokenValue, request.password)
 
     @PostMapping("/login")
     @Operation(summary = "이메일 로그인")
@@ -53,6 +74,7 @@ class AuthController(private val service: AuthService) {
         return mapOf(
             "id" to jwt.subject,
             "email" to jwt.getClaimAsString("email"),
+            "nickname" to jwt.getClaimAsMap("user_metadata")?.get("nickname"),
             "role" to jwt.getClaimAsString("role")
         )
     }

@@ -5,7 +5,10 @@ import { logout } from './api/auth'
 import { framesQuery } from './api/catalog'
 import { currentFrame } from './lib/catalog'
 import { frameTheme } from './lib/theme'
-import { AuthPage } from './pages/AuthPage'
+import { LoginPage } from './pages/auth/LoginPage'
+import { MailPage } from './pages/auth/MailPage'
+import { ForgotPasswordPage, ResetPasswordPage } from './pages/auth/PasswordPages'
+import { SignupPage } from './pages/auth/SignupPage'
 import { AlbumPage } from './pages/AlbumPage'
 import { HomePage } from './pages/HomePage'
 import { FramesPage } from './pages/FramesPage'
@@ -25,8 +28,10 @@ function ScrollToTop() {
   return null
 }
 
+const authPaths = ['/login', '/signup', '/mail', '/forgot-password', '/reset-password']
+
 export default function App() {
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const loggedIn = useAuthStore((state) => !!state.tokens)
   const frames = useQuery(framesQuery)
   const frameId = useStudioStore((state) => state.frameId)
@@ -46,7 +51,7 @@ export default function App() {
         <nav className="site-nav" aria-label="내 메뉴">
           {loggedIn
             ? <button type="button" className="line-link" onClick={() => void logout()}>로그아웃</button>
-            : <Link to="/login" state={{ from: pathname }} className="line-link">로그인</Link>}
+            : <Link to="/login" state={authPaths.includes(pathname) ? state : { from: pathname }} className="line-link">로그인</Link>}
           <Link to="/album" className="line-link">내 앨범</Link>
         </nav>
       </header>
@@ -61,8 +66,11 @@ export default function App() {
             <Route path="result" element={<ResultPage />} />
           </Route>
           <Route path="album" element={<AlbumPage />} />
-          <Route path="login" element={<AuthPage key="login" mode="login" />} />
-          <Route path="signup" element={<AuthPage key="signup" mode="signup" />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="signup" element={<SignupPage />} />
+          <Route path="mail" element={<MailPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="*" element={<section className="state-panel"><h1>페이지를 찾을 수 없어요</h1><Link className="button primary" to="/">처음으로</Link></section>} />
         </Routes>
       </main>

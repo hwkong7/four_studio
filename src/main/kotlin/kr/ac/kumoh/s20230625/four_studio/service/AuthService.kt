@@ -3,6 +3,7 @@ package kr.ac.kumoh.s20230625.four_studio.service
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty
 import kr.ac.kumoh.s20230625.four_studio.dto.AuthRequest
+import kr.ac.kumoh.s20230625.four_studio.dto.SignupRequest
 import kr.ac.kumoh.s20230625.four_studio.dto.SignupResponse
 import kr.ac.kumoh.s20230625.four_studio.dto.SupabaseTokenResponse
 import org.springframework.beans.factory.annotation.Value
@@ -30,17 +31,33 @@ class AuthService(
         .defaultHeader("apikey", publishableKey)
         .build()
 
-    fun signup(request: AuthRequest): SignupResponse {
+    fun signup(request: SignupRequest): SignupResponse {
         val email = validEmail(request.email)
-        require(request.password.length >= MIN_PASSWORD_LENGTH) { "비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상이어야 합니다." }
+        val nickname = request.nickname.trim()
+        require(nickname.length in 1..MAX_NICKNAME_LENGTH) { "닉네임은 1자 이상 ${MAX_NICKNAME_LENGTH}자 이하여야 합니다." }
+        requirePassword(request.password)
 
         val result = request {
             client.post().uri("/signup").contentType(MediaType.APPLICATION_JSON)
-                .body(mapOf("email" to email, "password" to request.password))
+                .body(mapOf("email" to email, "password" to request.password, "data" to mapOf("nickname" to nickname)))
                 .retrieve().body(SupabaseSignupResponse::class.java)
         }
         // 이메일 확인을 켠 프로젝트에서는 토큰 없이 회원 정보만 돌아온다.
         return SignupResponse(email, requiresEmailConfirmation = result.accessToken == null)
+    }
+
+    fun resendSignupEmail(email: String) = sendEmail("/resend", mapOf("type" to "signup", "email" to validEmail(email)))
+
+    // 가입하지 않은 이메일이어도 Supabase가 같은 응답을 주므로 가입 여부가 드러나지 않는다.
+    fun sendPasswordEmail(email: String) = sendEmail("/recover", mapOf("email" to validEmail(email)))
+
+    fun changePassword(accessToken: String, password: String) {
+        requirePassword(password)
+        request {
+            client.put().uri("/user").headers { it.setBearerAuth(accessToken) }
+                .contentType(MediaType.APPLICATION_JSON).body(mapOf("password" to password))
+                .retrieve().toBodilessEntity()
+        }
     }
 
     fun login(request: AuthRequest): SupabaseTokenResponse {
@@ -71,6 +88,15 @@ class AuthService(
             .body(body).retrieve().body(SupabaseTokenResponse::class.java)
     }
 
+    private fun sendEmail(path: String, body: Map<String, String>) {
+        request {
+            client.post().uri(path).contentType(MediaType.APPLICATION_JSON).body(body).retrieve().toBodilessEntity()
+        }
+    }
+
+    private fun requirePassword(password: String) =
+        require(password.length >= MIN_PASSWORD_LENGTH) { "비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상이어야 합니다." }
+
     private fun validEmail(value: String): String = value.trim().also {
         require(EMAIL.matches(it)) { "이메일 형식이 올바르지 않습니다." }
     }
@@ -98,8 +124,14 @@ class AuthService(
                 AuthException(HttpStatus.FORBIDDEN, "메일함에서 이메일 인증을 먼저 완료해 주세요.")
             code == "weak_password" ->
                 AuthException(HttpStatus.BAD_REQUEST, "더 길고 복잡한 비밀번호를 사용해 주세요.")
-            code in setOf("user_already_exists", "email_exists", "email_address_invalid", "validation_failed") ->
-                AuthException(HttpStatus.BAD_REQUEST, "이 이메일로 가입할 수 없습니다. 이미 가입했다면 로그인해 주세요.")
+            code == "same_password" ->
+                AuthException(HttpStatus.BAD_REQUEST, "지금 쓰는 비밀번호와 다르게 적어 주세요.")
+            code in setOf("user_already_exists", "email_exists") ->
+                AuthException(HttpStatus.CONFLICT, "이 이메일로 만든 계정이 이미 있습니다.")
+            code in setOf("email_address_invalid", "validation_failed") ->
+                AuthException(HttpStatus.BAD_REQUEST, "이 이메일은 사용할 수 없습니다.")
+            code == "email_address_not_authorized" ->
+                AuthException(HttpStatus.BAD_REQUEST, "지금은 이 주소로 메일을 보낼 수 없습니다.")
             code in setOf("signup_disabled", "email_provider_disabled") ->
                 AuthException(HttpStatus.FORBIDDEN, "지금은 가입할 수 없습니다.")
             e.statusCode.value() == 429 ->
@@ -120,7 +152,8 @@ class AuthService(
     private data class SupabaseError(@param:JsonProperty("error_code") val errorCode: String?)
 
     private companion object {
-        const val MIN_PASSWORD_LENGTH = 6
+        const val MIN_PASSWORD_LENGTH = 8
+        const val MAX_NICKNAME_LENGTH = 20
         val EMAIL = Regex("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")
     }
 }
