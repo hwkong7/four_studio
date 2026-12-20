@@ -1,114 +1,85 @@
-import { useEffect, useEffectEvent, useState } from 'react'
-import { Link } from 'react-router'
-import { CameraCapture, ToneSwitch } from '../components/CameraCapture'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import dog from '../assets/dog.svg'
+import { CameraCapture } from '../components/CameraCapture'
+import type { CameraProblem } from '../components/CameraCapture'
 import { PhotoInput } from '../components/PhotoInput'
-import { slotStyle, StripCanvas } from '../components/Strip'
-import { prepareGalleryPhoto } from '../lib/studio/gallery'
-import { usePrint } from '../lib/studio/usePrint'
+import { sampleCuts } from '../lib/studio/samples'
+import { useUpload } from '../lib/studio/useUpload'
 import { useStudioStore } from '../store/studio'
-import type { StudioPhoto } from '../types/studio'
-import { useStudioFrame } from './StudioLayout'
+import { CUT_COUNT, SHOT_COUNT } from '../types/studio'
+import { confirmReset } from './StudioLayout'
 
-function LastPhoto({ photo, bw }: { photo: StudioPhoto; bw: boolean }) {
-  return <div className={'camera-view' + (bw ? ' bw' : '')} role="img" aria-label="마지막 컷"
-    ref={(element) => { element?.replaceChildren(photo.image) }} />
-}
+const timers = [3, 5, 10]
+const steps = ['여덟 번 찍어요', '네 컷을 골라요', '프레임에 담아요']
 
 export function StudioPage() {
-  const frame = useStudioFrame()
-  const { photos, bw, addPhotos, setPhoto, setBw } = useStudioStore()
-  const { print, printing, error } = usePrint(frame)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const [picked, setPicked] = useState<number | null>(null)
-  const [justShot, setJustShot] = useState(false)
-  const emptyCount = photos.filter((photo) => !photo).length
-  const full = emptyCount === 0
-  const target = picked ?? photos.findIndex((photo) => !photo)
-  const retaking = picked !== null && !!photos[picked]
-  const lastPhoto = photos[photos.length - 1]
-  const locked = busy || printing || justShot
+  const navigate = useNavigate()
+  const { shots, bw, setBw, reset } = useStudioStore()
+  const { upload, uploading, message } = useUpload()
+  const [timer, setTimer] = useState(3)
+  const [shooting, setShooting] = useState(false)
+  const [problem, setProblem] = useState<CameraProblem>()
+  const full = shots.length >= SHOT_COUNT
 
-  // 카메라로 마지막 칸을 채우면 잠깐 보여주고 바로 사진을 뽑는다.
-  const printShots = useEffectEvent(() => {
-    setJustShot(false)
-    void print()
-  })
-  useEffect(() => {
-    if (!justShot) return
-    const id = window.setTimeout(() => printShots(), 1100)
-    return () => window.clearTimeout(id)
-  }, [justShot])
-
-  async function load(files: File[]) {
-    if (picked === null && files.length > emptyCount) {
-      setMessage(`빈 칸은 ${emptyCount}개인데 ${files.length}장을 골랐어요. ${emptyCount}장 이하로 다시 골라주세요.`)
-      return
+  function start() {
+    if (full) {
+      if (!confirmReset()) return
+      reset()
     }
-    setBusy(true)
-    setMessage('')
-    const loaded: StudioPhoto[] = []
-    const errors: string[] = []
-    // 큰 사진을 한꺼번에 디코딩하지 않도록 한 장씩 처리한다.
-    for (const file of files) {
-      try {
-        loaded.push(await prepareGalleryPhoto(file))
-      } catch (cause) {
-        errors.push(`${file.name}: ${cause instanceof Error ? cause.message : '사진을 열 수 없어요.'}`)
-      }
-    }
-    if (loaded.length) {
-      if (picked === null) addPhotos(loaded)
-      else setPhoto(picked, loaded[0])
-      setPicked(null)
-    }
-    setMessage(errors.join('\n'))
-    setBusy(false)
+    setProblem(undefined)
+    setShooting(true)
   }
 
-  function capture(photo: StudioPhoto) {
-    setPhoto(target, photo)
-    setPicked(null)
-    setMessage('')
-    if (useStudioStore.getState().photos.every(Boolean)) setJustShot(true)
+  async function load(files: File[]) {
+    const { count, notice } = await upload(files)
+    if (count) void navigate('/studio/pick', { state: { notice } })
+  }
+
+  if (shooting) {
+    return <CameraCapture timer={timer} onDone={() => void navigate('/studio/pick')}
+      onStop={(reason) => {
+        setShooting(false)
+        setProblem(reason)
+      }} />
   }
 
   return (
-    <div className="studio">
+    <div className="inside">
       <section className="machine">
-        <h1 aria-live="polite">{target < 0 ? '네 컷을 다 찍었어요' : `${target + 1}번째 컷${retaking ? '을 다시 찍어요' : '이에요'}`}</h1>
-        {target >= 0
-          ? <CameraCapture cut={target} onCapture={capture} keepGoing={picked === null && emptyCount > 1}
-            label={retaking ? '다시 찍기' : emptyCount === photos.length ? '찍기 시작' : '이어서 찍기'} />
-          : lastPhoto && <div className="camera">
-            <LastPhoto photo={lastPhoto} bw={bw} />
-            <div className="camera-controls">
-              <button type="button" className="shutter" disabled={locked} onClick={() => void print()}>
-                <i aria-hidden="true" />{printing || justShot ? '사진을 뽑는 중이에요' : '사진 뽑기'}
-              </button>
-              <ToneSwitch bw={bw} onChange={setBw} />
+        <h1>{full ? '여덟 컷을 다 찍었어요' : shots.length ? shots.length + '컷 찍었어요' : '찍을 준비 됐나요?'}</h1>
+        <div className={'camera-view' + (bw ? ' bw' : '')}>
+          {problem
+            ? <div className="camera-problem" role="alert"><img src={dog} alt="" /><strong>{problem.title}</strong><span>{problem.help}</span></div>
+            : <img className="camera-sample" src={sampleCuts} alt="포즈 예시 그림" />}
+        </div>
+        <div className="camera-controls">
+          {problem
+            ? <button type="button" className="button primary" onClick={start}>카메라 다시 켜기</button>
+            : <button type="button" className="shutter" disabled={uploading} onClick={start}>
+              <i aria-hidden="true" />{full ? '여덟 컷 다시 찍기' : shots.length ? '이어서 찍기' : '찍기 시작'}
+            </button>}
+          <div className="camera-options">
+            <div className="segment" role="group" aria-label="타이머">
+              {timers.map((seconds) => <button key={seconds} type="button" aria-pressed={timer === seconds}
+                onClick={() => setTimer(seconds)}>{seconds}초</button>)}
             </div>
-          </div>}
-        {(message || error) && <p className="notice" role="alert">{message || error}</p>}
-      </section>
-      <section className="studio-side" aria-label="내 네컷">
-        <div className="strip">
-          <StripCanvas frame={frame} photos={photos} bw={bw} label={frame.name + ' 네컷 미리보기'} />
-          {photos.map((photo, index) => <button key={index} type="button" style={slotStyle(index)} disabled={locked}
-            className={'cut-slot' + (index === target ? ' next' : '') + (photo ? ' filled' : '')}
-            aria-label={`${index + 1}번째 컷 ${photo ? '다시 찍기' : '고르기'}`} aria-pressed={index === picked}
-            onClick={() => setPicked(index === picked ? null : index)}>{photo ? '' : index + 1}</button>)}
+            <div className="segment" role="group" aria-label="사진 색">
+              <button type="button" aria-pressed={!bw} onClick={() => setBw(false)}>컬러</button>
+              <button type="button" aria-pressed={bw} onClick={() => setBw(true)}>흑백</button>
+            </div>
+          </div>
         </div>
-        <div className="side-note">
-          <p>마음에 안 드는 컷은<br />눌러서 다시 찍어요</p>
-          {(!full || picked !== null) && <PhotoInput multiple={picked === null} disabled={locked} onFiles={(files) => void load(files)}>
-            {busy ? '불러오는 중' : '가진 사진 올리기'}
-          </PhotoInput>}
-          {full && <Link className="button" to={`/studio/${frame.id}/edit`}>사진 위치 맞추기</Link>}
-          <Link className="line-link" to={'/collections/' + frame.collectionId}>프레임 바꾸기</Link>
-          <p className="small">사진은 서버로 보내지 않아요</p>
-        </div>
+        {message && <p className="notice" role="alert">{message}</p>}
+        {shots.length >= CUT_COUNT && <Link className="button primary" to="/studio/pick">찍은 사진에서 고르기</Link>}
       </section>
+      <div className="inside-side">
+        <ol className="steps">{steps.map((step, index) => <li key={step}><span aria-hidden="true">{index + 1}</span>{step}</li>)}</ol>
+        {!full && <PhotoInput multiple disabled={uploading} onFiles={(files) => void load(files)}>
+          {uploading ? '불러오는 중' : '사진 올리기'}
+        </PhotoInput>}
+        <p className="small">사진은 서버로 보내지 않아요</p>
+      </div>
     </div>
   )
 }

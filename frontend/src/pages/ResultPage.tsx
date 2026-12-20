@@ -4,7 +4,7 @@ import { slotStyle } from '../components/Strip'
 import { saveToAlbum } from '../lib/album'
 import { renderCutPng } from '../lib/studio/composition'
 import { useStudioStore } from '../store/studio'
-import { MissingWork, useStudioFrame } from './StudioLayout'
+import { confirmReset, MissingWork } from './StudioLayout'
 
 function useObjectUrl(blob?: Blob) {
   const [url, setUrl] = useState<string>()
@@ -21,10 +21,9 @@ function useObjectUrl(blob?: Blob) {
 }
 
 export function ResultPage() {
-  const frame = useStudioFrame()
   const navigate = useNavigate()
-  const { photos, bw, reset } = useStudioStore()
-  const result = useStudioStore((state) => state.result?.frameId === frame.id ? state.result : null)
+  const { photos, bw, result, reset } = useStudioStore()
+  const frame = result?.frame
   const [snipping, setSnipping] = useState(false)
   const [cut, setCut] = useState(1)
   const [cutBlob, setCutBlob] = useState<Blob>()
@@ -35,14 +34,14 @@ export function ResultPage() {
 
   const photo = photos[cut]
   useEffect(() => {
-    if (!snipping || !photo) return
+    if (!snipping || !photo || !frame) return
     let active = true
     setCutBlob(undefined)
     renderCutPng(photo, frame.backgroundColor, bw)
       .then((blob) => { if (active) setCutBlob(blob) })
       .catch(() => { if (active) setError('컷을 오리지 못했어요. 다시 골라주세요.') })
     return () => { active = false }
-  }, [snipping, photo, bw, frame.backgroundColor])
+  }, [snipping, photo, bw, frame])
 
   const blob = snipping ? cutBlob : result?.blob
   const url = snipping ? cutUrl : stripUrl
@@ -54,7 +53,7 @@ export function ResultPage() {
     return navigator.canShare?.(data) ? data : undefined
   }, [blob, fileName])
 
-  if (!result) return <MissingWork message="완성된 네컷이 없어요" />
+  if (!result || !frame) return <MissingWork message="완성된 네컷이 없어요" />
 
   async function share() {
     setError('')
@@ -79,9 +78,9 @@ export function ResultPage() {
   }
 
   function restart() {
-    if (!window.confirm('지금 사진을 지우고 새로 찍을까요? 저장하지 않은 사진은 되돌릴 수 없어요.')) return
+    if (!confirmReset()) return
     reset()
-    void navigate('/collections/' + frame.collectionId)
+    void navigate('/studio')
   }
 
   return (
@@ -116,7 +115,7 @@ export function ResultPage() {
         <p className="small">휴대폰에서 저장이 안 되면 사진을 길게 눌러 저장하세요.</p>
         <div className="print-links">
           <button type="button" className="line-link" onClick={restart}>한 번 더 찍기</button>
-          <Link className="line-link" to={'/studio/' + frame.id}>컷 고치기</Link>
+          <Link className="line-link" to="/studio/frames">프레임 바꾸기</Link>
         </div>
       </section>
       {url && <img className={'paper' + (snipping ? ' paper-cut' : '')} src={url} alt="" />}

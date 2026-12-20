@@ -5,7 +5,7 @@ import type { CompositionPhoto } from '../../types/studio'
 
 export { sampleCuts }
 
-// 예시 그림은 2×2로 붙은 한 장이라 네 컷으로 잘라 쓴다.
+// 예시 그림은 가로 2칸, 세로 4칸으로 붙은 한 장이라 앞의 네 컷을 잘라 쓴다.
 export const samplePhotosQuery = queryOptions({
   queryKey: ['studio', 'samples'],
   queryFn: async () => {
@@ -13,7 +13,7 @@ export const samplePhotosQuery = queryOptions({
     image.src = sampleCuts
     await image.decode()
     const width = image.naturalWidth / 2
-    const height = image.naturalHeight / 2
+    const height = image.naturalHeight / 4
     return Array.from({ length: CUT_COUNT }, (_, index): CompositionPhoto => {
       const canvas = document.createElement('canvas')
       canvas.width = width

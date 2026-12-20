@@ -1,4 +1,5 @@
 export const CUT_COUNT = 4
+export const SHOT_COUNT = 8
 
 export interface PhotoTransform {
   x: number

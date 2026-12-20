@@ -1,5 +1,4 @@
 import { queryOptions } from '@tanstack/react-query'
-import axios from 'axios'
 import type { Collection, Frame } from '../types/catalog'
 import { api, backendUrl } from './client'
 
@@ -31,23 +30,3 @@ export const framesQuery = queryOptions({
   queryKey: ['catalog', 'frames'],
   queryFn: async ({ signal }) => (await api.get<Frame[]>('frames', { signal })).data,
 })
-
-export function collectionQuery(id: string) {
-  return queryOptions({
-    queryKey: ['catalog', 'collections', id],
-    queryFn: async ({ signal }) => normalizeCollection(
-      (await api.get<CollectionResponse>('collections/' + encodeURIComponent(id), { signal })).data,
-    ),
-  })
-}
-
-export function frameQuery(id: string) {
-  return queryOptions({
-    queryKey: ['catalog', 'frames', id],
-    queryFn: async ({ signal }) => (await api.get<Frame>('frames/' + encodeURIComponent(id), { signal })).data,
-  })
-}
-
-export function isNotFound(error: unknown) {
-  return axios.isAxiosError(error) && error.response?.status === 404
-}

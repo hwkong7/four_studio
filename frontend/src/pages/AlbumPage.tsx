@@ -57,7 +57,7 @@ export function AlbumPage() {
     const { result, reset } = useStudioStore.getState()
     // 앨범에 들어간 작업만 비우고, 아직 보관하지 않은 사진은 남겨 둔다.
     if (result && items.some(({ id }) => id === result.fileName)) reset()
-    void navigate('/collections')
+    void navigate('/studio')
   }
 
   const lines = Array.from({ length: Math.ceil(items.length / perLine) },

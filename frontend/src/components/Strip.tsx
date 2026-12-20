@@ -22,21 +22,22 @@ export const slotStyle = (index: number, margin = 0) => ({
   height: (slots[index].height + margin * 2) / frameHeight * 100 + '%',
 })
 
-export function StripCanvas({ frame, photos, bw = false, label }: {
+export function StripCanvas({ frame, photos, bw = false, scale = previewScale, label }: {
   frame: Frame
   photos: readonly (CompositionPhoto | null)[]
   bw?: boolean
+  scale?: number
   label?: string
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { data } = useQuery(artworkQuery(frame))
 
   useEffect(() => {
-    if (canvas.current && data) drawComposition(canvas.current, data, photos, bw, previewScale)
-  }, [data, photos, bw])
+    if (canvas.current && data) drawComposition(canvas.current, data, photos, bw, scale)
+  }, [data, photos, bw, scale])
 
   return <canvas ref={canvas} className="strip-canvas" style={data ? undefined : { background: frame.backgroundColor }}
-    width={frameWidth * previewScale} height={frameHeight * previewScale}
+    width={frameWidth * scale} height={frameHeight * scale}
     role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />
 }
 

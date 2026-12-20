@@ -1,4 +1,5 @@
 import type { Collection, Frame } from '../types/catalog'
+import { defaultFrameName } from './theme'
 
 const won = new Intl.NumberFormat('ko-KR')
 const date = new Intl.DateTimeFormat('ko-KR', {
@@ -36,6 +37,10 @@ const collectionOrder = Object.keys(koreanNames)
 export function sortCollections(collections: Collection[]) {
   const rank = ({ name }: Collection) => (collectionOrder.indexOf(name) + 1) || collectionOrder.length + 1
   return [...collections].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+}
+
+export function currentFrame(frames: Frame[], frameId: string | null): Frame | undefined {
+  return frames.find(({ id }) => id === frameId) ?? frames.find(({ name }) => name === defaultFrameName) ?? frames[0]
 }
 
 export function framesIn(frames: Frame[], collectionId: string) {

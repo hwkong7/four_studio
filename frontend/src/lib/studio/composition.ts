@@ -134,6 +134,18 @@ export function drawComposition(canvas: HTMLCanvasElement, artwork: FrameArtwork
   context.drawImage(artwork.overlay, 0, 0, frameWidth, frameHeight)
 }
 
+// 사진 한 컷을 칸 비율에 맞춰 작은 캔버스에 그린다.
+export function drawCut(canvas: HTMLCanvasElement, photo: CompositionPhoto, bw = false) {
+  const scale = 8
+  const slot: Slot = { x: 0, y: 0, width: 80, height: 40, radius: 0 }
+  canvas.width = slot.width * scale
+  canvas.height = slot.height * scale
+  const context = canvas.getContext('2d')
+  if (!context) return
+  context.scale(scale, scale)
+  drawPhoto(context, photo, slot, bw)
+}
+
 function toPng(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG를 만들지 못했어요.')), 'image/png')
