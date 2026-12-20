@@ -1,28 +1,58 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { slotStyle } from '../components/Strip'
+import { saveToAlbum } from '../lib/album'
+import { renderCutPng } from '../lib/studio/composition'
 import { useStudioStore } from '../store/studio'
 import { MissingWork, useStudioFrame } from './StudioLayout'
+
+function useObjectUrl(blob?: Blob) {
+  const [url, setUrl] = useState<string>()
+  useEffect(() => {
+    if (!blob) return
+    const next = URL.createObjectURL(blob)
+    setUrl(next)
+    return () => {
+      URL.revokeObjectURL(next)
+      setUrl(undefined)
+    }
+  }, [blob])
+  return url
+}
 
 export function ResultPage() {
   const frame = useStudioFrame()
   const navigate = useNavigate()
+  const { photos, bw, reset } = useStudioStore()
   const result = useStudioStore((state) => state.result?.frameId === frame.id ? state.result : null)
-  const reset = useStudioStore((state) => state.reset)
-  const [url, setUrl] = useState<string>()
+  const [snipping, setSnipping] = useState(false)
+  const [cut, setCut] = useState(1)
+  const [cutBlob, setCutBlob] = useState<Blob>()
+  const [savedName, setSavedName] = useState('')
   const [error, setError] = useState('')
+  const stripUrl = useObjectUrl(result?.blob)
+  const cutUrl = useObjectUrl(cutBlob)
+
+  const photo = photos[cut]
+  useEffect(() => {
+    if (!snipping || !photo) return
+    let active = true
+    setCutBlob(undefined)
+    renderCutPng(photo, frame.backgroundColor, bw)
+      .then((blob) => { if (active) setCutBlob(blob) })
+      .catch(() => { if (active) setError('컷을 오리지 못했어요. 다시 골라주세요.') })
+    return () => { active = false }
+  }, [snipping, photo, bw, frame.backgroundColor])
+
+  const blob = snipping ? cutBlob : result?.blob
+  const url = snipping ? cutUrl : stripUrl
+  const fileName = !result ? '' : snipping ? result.fileName.replace('.png', `-${cut + 1}.png`) : result.fileName
 
   const shareData = useMemo(() => {
-    if (!result) return
-    const data = { files: [new File([result.blob], result.fileName, { type: 'image/png' })] }
+    if (!blob) return
+    const data = { files: [new File([blob], fileName, { type: 'image/png' })] }
     return navigator.canShare?.(data) ? data : undefined
-  }, [result])
-
-  useEffect(() => {
-    if (!result) return
-    const next = URL.createObjectURL(result.blob)
-    setUrl(next)
-    return () => URL.revokeObjectURL(next)
-  }, [result])
+  }, [blob, fileName])
 
   if (!result) return <MissingWork message="완성된 네컷이 없어요" />
 
@@ -32,33 +62,64 @@ export function ResultPage() {
       await navigator.share(shareData)
     } catch (cause) {
       if (!(cause instanceof DOMException && cause.name === 'AbortError')) {
-        setError('공유하지 못했어요. 다운로드를 이용해 주세요.')
+        setError('공유하지 못했어요. 저장하기를 이용해 주세요.')
       }
     }
   }
 
+  async function keep() {
+    if (!blob) return
+    setError('')
+    try {
+      await saveToAlbum(fileName, blob)
+      void navigate('/album')
+    } catch {
+      setError('앨범에 넣지 못했어요. 저장하기로 사진을 먼저 보관해 주세요.')
+    }
+  }
+
   function restart() {
-    if (!window.confirm('지금 만든 네컷과 고른 사진이 사라져요. 새로 만들까요?')) return
+    if (!window.confirm('지금 사진을 지우고 새로 찍을까요? 저장하지 않은 사진은 되돌릴 수 없어요.')) return
     reset()
-    void navigate('/collections')
+    void navigate('/collections/' + frame.collectionId)
   }
 
   return (
-    <div className="studio-layout">
-      <div className="strip">{url && <img src={url} alt={frame.name + ' 프레임으로 완성한 네컷'} />}</div>
-      <section className="studio-panel">
-        <h1>네컷이 완성됐어요</h1>
-        <p>로그인하지 않아도 저장할 수 있어요. 휴대폰에서 다운로드가 되지 않으면 사진을 길게 눌러 저장하세요.</p>
-        {error && <p className="notice" role="alert">{error}</p>}
-        <div className="studio-actions">
-          <a className="button primary" href={url} download={result.fileName}>다운로드</a>
-          {shareData && <button type="button" className="button outline" onClick={() => void share()}>공유하기</button>}
+    <div className={'print' + (snipping ? ' snipping' : '')}>
+      <div className="printer">
+        <div className="printer-slot" />
+        <div className="printer-paper">
+          <div className="strip">
+            {stripUrl && <img src={stripUrl} alt={frame.name + ' 프레임으로 완성한 네컷'} />}
+            {snipping && photos.map((_, index) => <button key={index} type="button" className="snip-slot" style={slotStyle(index, 3)}
+              aria-label={`${index + 1}번째 컷 오리기`} aria-pressed={index === cut} onClick={() => setCut(index)} />)}
+          </div>
         </div>
-        <div className="studio-actions">
-          <Link className="button outline" to={`/studio/${frame.id}/edit`}>다시 편집</Link>
-          <button type="button" className="button outline" onClick={restart}>새로 만들기</button>
+      </div>
+      <section className="print-panel">
+        <h1>{snipping ? '한 컷만 오렸어요' : '사진이 나왔어요'}</h1>
+        {snipping && <div className="snipped">{cutUrl && <img src={cutUrl} alt={`${cut + 1}번째 컷`} />}</div>}
+        {error && <p className="notice" role="alert">{error}</p>}
+        <div className="print-buttons">
+          <a className="button primary" href={url} download={fileName} aria-disabled={!url}
+            onClick={() => setSavedName(fileName)}>{savedName === fileName ? '저장했어요' : snipping ? '이 컷 저장하기' : '저장하기'}</a>
+          {shareData && <button type="button" className="button" onClick={() => void share()}>공유하기</button>}
+          <button type="button" className="button" disabled={!url} onClick={() => window.print()}>프린트하기</button>
+          <button type="button" className="button" onClick={() => setSnipping(!snipping)}>
+            {!snipping && <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M8.5 8 L20 18 M8.5 16 L20 6" />
+            </svg>}
+            {snipping ? '네 컷 다 보기' : '한 컷 오리기'}
+          </button>
+          <button type="button" className="button" disabled={!blob} onClick={() => void keep()}>앨범에 넣기</button>
+        </div>
+        <p className="small">휴대폰에서 저장이 안 되면 사진을 길게 눌러 저장하세요.</p>
+        <div className="print-links">
+          <button type="button" className="line-link" onClick={restart}>한 번 더 찍기</button>
+          <Link className="line-link" to={'/studio/' + frame.id}>컷 고치기</Link>
         </div>
       </section>
+      {url && <img className={'paper' + (snipping ? ' paper-cut' : '')} src={url} alt="" />}
     </div>
   )
 }

@@ -1,9 +1,10 @@
 import { imageUrl } from '../../api/catalog'
-import type { StudioPhoto } from '../../types/studio'
+import type { CompositionPhoto } from '../../types/studio'
 
 export const frameWidth = 100
 export const frameHeight = 220
 const pngScale = 10
+const emptySlotColor = '#e6e3df'
 const svgNamespace = 'http://www.w3.org/2000/svg'
 
 interface Slot {
@@ -82,7 +83,7 @@ export async function loadFrameArtwork(value: string | null, signal: AbortSignal
   return { base: decodedBase, overlay: decodedOverlay }
 }
 
-export function photoPlacement(photo: StudioPhoto, slot: Slot) {
+export function photoPlacement(photo: CompositionPhoto, slot: Slot) {
   const scale = Math.max(slot.width / photo.image.width, slot.height / photo.image.height) * photo.transform.zoom
   const width = photo.image.width * scale
   const height = photo.image.height * scale
@@ -95,33 +96,69 @@ export function photoPlacement(photo: StudioPhoto, slot: Slot) {
   }
 }
 
-export function drawComposition(canvas: HTMLCanvasElement, artwork: FrameArtwork, photos: readonly (StudioPhoto | null)[]) {
-  if (canvas.width !== frameWidth * pngScale) canvas.width = frameWidth * pngScale
-  if (canvas.height !== frameHeight * pngScale) canvas.height = frameHeight * pngScale
+function drawPhoto(context: CanvasRenderingContext2D, photo: CompositionPhoto, slot: Slot, bw: boolean) {
+  const position = photoPlacement(photo, slot)
+  context.save()
+  context.beginPath()
+  context.roundRect(slot.x, slot.y, slot.width, slot.height, slot.radius)
+  context.clip()
+  context.drawImage(photo.image, position.x, position.y, position.width, position.height)
+  if (bw) {
+    // Safari는 context.filter를 지원하지 않아 채도만 없애는 합성 모드를 쓴다.
+    context.globalCompositeOperation = 'saturation'
+    context.fillStyle = '#808080'
+    context.fillRect(slot.x, slot.y, slot.width, slot.height)
+  }
+  context.restore()
+}
+
+export function drawComposition(canvas: HTMLCanvasElement, artwork: FrameArtwork,
+  photos: readonly (CompositionPhoto | null)[], bw = false, scale = pngScale) {
+  if (canvas.width !== frameWidth * scale) canvas.width = frameWidth * scale
+  if (canvas.height !== frameHeight * scale) canvas.height = frameHeight * scale
   const context = canvas.getContext('2d')
   if (!context) throw new Error('이 브라우저에서 사진을 합성할 수 없어요.')
 
-  context.setTransform(pngScale, 0, 0, pngScale, 0, 0)
+  context.setTransform(scale, 0, 0, scale, 0, 0)
   context.clearRect(0, 0, frameWidth, frameHeight)
   context.drawImage(artwork.base, 0, 0, frameWidth, frameHeight)
   slots.forEach((slot, index) => {
     const photo = photos[index]
-    if (!photo) return
-    const position = photoPlacement(photo, slot)
-    context.save()
-    context.beginPath()
-    context.roundRect(slot.x, slot.y, slot.width, slot.height, slot.radius)
-    context.clip()
-    context.drawImage(photo.image, position.x, position.y, position.width, position.height)
-    context.restore()
+    if (photo) {
+      drawPhoto(context, photo, slot, bw)
+      return
+    }
+    context.fillStyle = emptySlotColor
+    context.fillRect(slot.x, slot.y, slot.width, slot.height)
   })
   context.drawImage(artwork.overlay, 0, 0, frameWidth, frameHeight)
 }
 
-export async function renderPng(artwork: FrameArtwork, photos: readonly (StudioPhoto | null)[]) {
-  const canvas = document.createElement('canvas')
-  drawComposition(canvas, artwork, photos)
+function toPng(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG를 만들지 못했어요.')), 'image/png')
   })
+}
+
+export async function renderPng(artwork: FrameArtwork, photos: readonly (CompositionPhoto | null)[], bw = false) {
+  const canvas = document.createElement('canvas')
+  drawComposition(canvas, artwork, photos, bw)
+  return toPng(canvas)
+}
+
+// 한 컷만 프레임 색 테두리를 둘러 따로 저장한다.
+export async function renderCutPng(photo: CompositionPhoto, color: string, bw = false) {
+  const border = 3
+  const slot: Slot = { x: border, y: border, width: 80, height: 40, radius: 0 }
+  const scale = 14
+  const canvas = document.createElement('canvas')
+  canvas.width = (slot.width + border * 2) * scale
+  canvas.height = (slot.height + border * 2) * scale
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('이 브라우저에서 사진을 합성할 수 없어요.')
+  context.scale(scale, scale)
+  context.fillStyle = color
+  context.fillRect(0, 0, canvas.width, canvas.height)
+  drawPhoto(context, photo, slot, bw)
+  return toPng(canvas)
 }

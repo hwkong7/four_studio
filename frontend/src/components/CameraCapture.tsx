@@ -1,39 +1,42 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toStudioPhoto } from '../lib/studio/gallery'
-import { CUT_COUNT } from '../types/studio'
+import { sampleCuts } from '../lib/studio/samples'
+import { useStudioStore } from '../store/studio'
 import type { StudioPhoto } from '../types/studio'
 
-const timers = [0, 3, 5, 10]
+const timers = [3, 5, 10]
+const nextCutDelay = 1100
 
 function cameraError(error: unknown) {
   const name = error instanceof DOMException ? error.name : ''
-  if (name === 'NotAllowedError') return '카메라 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 앨범에서 골라주세요.'
-  if (name === 'NotFoundError') return '사용할 수 있는 카메라가 없어요. 앨범에서 골라주세요.'
-  if (name === 'NotReadableError') return '다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 켜거나 앨범에서 골라주세요.'
-  return '카메라를 켜지 못했어요. 다시 켜거나 앨범에서 골라주세요.'
+  if (name === 'NotAllowedError') return '카메라 권한이 꺼져 있어요. 브라우저 설정에서 허용하거나 가진 사진을 올려주세요.'
+  if (name === 'NotFoundError') return '사용할 수 있는 카메라가 없어요. 가진 사진을 올려주세요.'
+  if (name === 'NotReadableError') return '다른 앱이 카메라를 쓰고 있어요. 그 앱을 닫고 다시 시작하거나 가진 사진을 올려주세요.'
+  return '카메라를 켜지 못했어요. 다시 시작하거나 가진 사진을 올려주세요.'
 }
 
-export function CameraCapture({ cut, onCapture, onClose }: {
+export function CameraCapture({ cut, label, keepGoing, onCapture }: {
   cut: number
+  label: string
+  keepGoing: boolean
   onCapture: (photo: StudioPhoto) => void
-  onClose: () => void
 }) {
-  const panel = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
+  const startWhenReady = useRef(false)
+  const { bw, setBw } = useStudioStore()
+  const [on, setOn] = useState(false)
   const [facing, setFacing] = useState<'user' | 'environment'>('user')
-  const [attempt, setAttempt] = useState(0)
   const [mirrored, setMirrored] = useState(true)
   const [canSwitch, setCanSwitch] = useState(false)
   const [ready, setReady] = useState(false)
   const [message, setMessage] = useState('')
-  const [timer, setTimer] = useState(0)
+  const [timer, setTimer] = useState(3)
   const [count, setCount] = useState<number | null>(null)
+  const [waiting, setWaiting] = useState(false)
+  const [flash, setFlash] = useState(0)
 
   useEffect(() => {
-    panel.current?.scrollIntoView({ block: 'start' })
-  }, [])
-
-  useEffect(() => {
+    if (!on) return
     let stream: MediaStream | undefined
     let active = true
 
@@ -43,13 +46,15 @@ export function CameraCapture({ cut, onCapture, onClose }: {
       if (reason) {
         setReady(false)
         setCount(null)
+        setWaiting(false)
+        setOn(false)
         setMessage(reason)
       }
     }
 
     async function start() {
       if (!navigator.mediaDevices?.getUserMedia) {
-        stop('이 브라우저에서는 카메라를 쓸 수 없어요. 앨범에서 골라주세요.')
+        stop('이 브라우저에서는 카메라를 쓸 수 없어요. 가진 사진을 올려주세요.')
         return
       }
       try {
@@ -64,7 +69,7 @@ export function CameraCapture({ cut, onCapture, onClose }: {
         stream = opened
         const [track] = opened.getVideoTracks()
         track.addEventListener('ended', () => {
-          if (active) stop('카메라 연결이 끊겼어요. 다시 켜주세요.')
+          if (active) stop('카메라 연결이 끊겼어요. 다시 시작해주세요.')
         })
         setMirrored((track.getSettings().facingMode ?? facing) === 'user')
         if (video.current) video.current.srcObject = opened
@@ -86,14 +91,17 @@ export function CameraCapture({ cut, onCapture, onClose }: {
       document.removeEventListener('visibilitychange', handleVisibility)
       stop()
     }
-  }, [facing, attempt])
+  }, [on, facing])
 
   function shoot() {
     const source = video.current
     if (!source?.videoWidth) return
     try {
       // 전면 카메라는 미리보기에 보이는 방향 그대로 저장한다.
-      onCapture(toStudioPhoto(source, source.videoWidth, source.videoHeight, '촬영한 사진', mirrored))
+      const photo = toStudioPhoto(source, source.videoWidth, source.videoHeight, '촬영한 사진', mirrored)
+      setFlash((value) => value + 1)
+      setWaiting(keepGoing)
+      onCapture(photo)
     } catch (error) {
       setMessage(error instanceof Error ? error.message : '촬영하지 못했어요. 다시 시도해주세요.')
     }
@@ -114,43 +122,79 @@ export function CameraCapture({ cut, onCapture, onClose }: {
     return () => window.clearTimeout(id)
   }, [count])
 
-  function restart(nextFacing = facing) {
-    setReady(false)
-    setMessage('')
-    setFacing(nextFacing)
-    setAttempt((value) => value + 1)
+  const startNextCut = useEffectEvent(() => {
+    setWaiting(false)
+    setCount(timer)
+  })
+
+  // 한 컷을 찍으면 잠깐 쉬었다가 다음 컷을 이어서 찍는다.
+  useEffect(() => {
+    if (!waiting) return
+    const id = window.setTimeout(() => startNextCut(), nextCutDelay)
+    return () => window.clearTimeout(id)
+  }, [waiting])
+
+  function handleReady() {
+    setReady(true)
+    if (!startWhenReady.current) return
+    startWhenReady.current = false
+    setCount(timer)
   }
 
-  const counting = count !== null
+  const running = count !== null || waiting
+  const opening = on && !ready
+
+  function handleShutter() {
+    setMessage('')
+    if (running) {
+      setCount(null)
+      setWaiting(false)
+    } else if (ready) {
+      setCount(timer)
+    } else {
+      startWhenReady.current = true
+      setOn(true)
+    }
+  }
+
+  function switchCamera() {
+    setReady(false)
+    setFacing(facing === 'user' ? 'environment' : 'user')
+  }
+
   return (
-    <div ref={panel} className="camera" role="group" aria-label="카메라 촬영">
-      <div className="camera-heading" aria-live="polite">
-        <span>{cut + 1}번째 컷</span><strong>{cut + 1}/{CUT_COUNT}</strong>
-      </div>
-      <div className="camera-view">
-        <video ref={video} className={mirrored ? 'mirrored' : undefined} autoPlay playsInline muted
-          aria-label="카메라 미리보기" onLoadedData={() => setReady(true)} />
-        {!ready && !message && <span className="camera-wait" role="status">카메라를 켜는 중이에요.</span>}
-        {counting && <span className="camera-count" role="timer" aria-live="assertive">{count}</span>}
+    <div className="camera" role="group" aria-label="카메라 촬영">
+      <div className={'camera-view' + (bw ? ' bw' : '')}>
+        {on
+          ? <video ref={video} className={mirrored ? 'mirrored' : undefined} autoPlay playsInline muted
+            aria-label="카메라 미리보기" onLoadedData={handleReady} />
+          : <img className="camera-sample" src={sampleCuts} alt="포즈 예시 그림"
+            style={{ left: -(cut % 2) * 100 + '%', top: -Math.floor(cut / 2) * 100 + '%' }} />}
+        {opening && <span className="camera-wait" role="status">카메라를 켜는 중이에요</span>}
+        {count !== null && <span className="camera-count" role="timer" aria-live="assertive">{count}</span>}
+        {flash > 0 && <span key={flash} className="camera-flash" />}
+        {canSwitch && ready && !running && <button type="button" className="camera-switch" onClick={switchCamera}>카메라 전환</button>}
       </div>
       {message && <p className="notice" role="alert">{message}</p>}
-      <div className="camera-timer" role="group" aria-label="타이머">
-        {timers.map((seconds) => (
-          <button key={seconds} type="button" className="button outline" aria-pressed={timer === seconds} disabled={counting}
-            onClick={() => setTimer(seconds)}>{seconds ? seconds + '초' : '바로'}</button>
-        ))}
-      </div>
-      <div className="studio-actions">
-        {message && !ready
-          ? <button type="button" className="button primary" onClick={() => restart()}>카메라 다시 켜기</button>
-          : counting
-            ? <button type="button" className="button primary" onClick={() => setCount(null)}>타이머 취소</button>
-            : <button type="button" className="button primary" disabled={!ready}
-              onClick={() => timer ? setCount(timer) : shoot()}>찍기</button>}
-        {canSwitch && <button type="button" className="button outline" disabled={counting || !ready}
-          onClick={() => restart(facing === 'user' ? 'environment' : 'user')}>카메라 전환</button>}
-        <button type="button" className="button outline" onClick={onClose}>닫기</button>
+      <div className="camera-controls">
+        <button type="button" className="shutter" disabled={opening} onClick={handleShutter}>
+          <i aria-hidden="true" />{running ? '찍기 멈추기' : label}
+        </button>
+        <div className="camera-options">
+          <div className="segment" role="group" aria-label="타이머">
+            {timers.map((seconds) => <button key={seconds} type="button" aria-pressed={timer === seconds}
+              onClick={() => setTimer(seconds)}>{seconds}초</button>)}
+          </div>
+          <ToneSwitch bw={bw} onChange={setBw} />
+        </div>
       </div>
     </div>
   )
+}
+
+export function ToneSwitch({ bw, onChange }: { bw: boolean; onChange: (bw: boolean) => void }) {
+  return <div className="segment" role="group" aria-label="사진 색">
+    <button type="button" aria-pressed={!bw} onClick={() => onChange(false)}>컬러</button>
+    <button type="button" aria-pressed={bw} onClick={() => onChange(true)}>흑백</button>
+  </div>
 }

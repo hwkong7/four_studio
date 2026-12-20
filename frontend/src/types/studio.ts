@@ -6,12 +6,14 @@ export interface PhotoTransform {
   zoom: number
 }
 
-export interface StudioPhoto {
+export interface CompositionPhoto {
+  image: HTMLCanvasElement
+  transform: PhotoTransform
+}
+
+export interface StudioPhoto extends CompositionPhoto {
   id: string
   name: string
-  image: HTMLCanvasElement
-  thumbnail: string
-  transform: PhotoTransform
 }
 
 export const defaultTransform: PhotoTransform = { x: 0, y: 0, zoom: 1 }

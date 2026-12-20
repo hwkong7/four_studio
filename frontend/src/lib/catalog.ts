@@ -15,11 +15,6 @@ export function frameAvailable(collection: Collection, dateNow = Date.now()) {
     (!collection.availableUntil || Date.parse(collection.availableUntil) >= dateNow)
 }
 
-export function collectionLabel(collection: Collection) {
-  if (!frameAvailable(collection)) return '이용 기간 아님'
-  return collection.price > 0 ? '결제 준비 중' : '무료'
-}
-
 export function availabilityLabel(collection: Collection) {
   const start = collection.availableFrom && new Date(collection.availableFrom)
   const end = collection.availableUntil && new Date(collection.availableUntil)
@@ -29,9 +24,21 @@ export function availabilityLabel(collection: Collection) {
   return null
 }
 
-export function coverFrame(frames: Frame[], collectionId: string) {
-  return frames.reduce<Frame | undefined>((cover, frame) => {
-    if (frame.collectionId !== collectionId || !frame.imageUrl) return cover
-    return !cover || frame.displayOrder < cover.displayOrder ? frame : cover
-  }, undefined)
+const koreanNames: Record<string, string> = { Basic: '기본', Mood: '무드', Pattern: '패턴', Christmas: '크리스마스' }
+
+export function collectionName(collection: Collection) {
+  return koreanNames[collection.name] ?? collection.name
+}
+
+const collectionOrder = Object.keys(koreanNames)
+
+// API 응답에는 순서가 없어 알려진 컬렉션을 정해진 순서로 먼저 보여준다.
+export function sortCollections(collections: Collection[]) {
+  const rank = ({ name }: Collection) => (collectionOrder.indexOf(name) + 1) || collectionOrder.length + 1
+  return [...collections].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+}
+
+export function framesIn(frames: Frame[], collectionId: string) {
+  return frames.filter((frame) => frame.collectionId === collectionId)
+    .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name))
 }

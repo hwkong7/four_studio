@@ -50,16 +50,6 @@ export function frameQuery(id: string) {
   })
 }
 
-export function collectionFramesQuery(id: string) {
-  return queryOptions({
-    queryKey: ['catalog', 'frames', 'collection', id],
-    queryFn: async ({ signal }) => {
-      const { data } = await api.get<Frame[]>('frames/collection/' + encodeURIComponent(id), { signal })
-      return [...data].sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name))
-    },
-  })
-}
-
 export function isNotFound(error: unknown) {
   return axios.isAxiosError(error) && error.response?.status === 404
 }

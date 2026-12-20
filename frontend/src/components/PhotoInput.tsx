@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react'
 import { allowedImages } from '../lib/studio/gallery'
 
-export function PhotoInput({ children, label, multiple = false, primary = false, disabled, onFiles }: {
+export function PhotoInput({ children, label, multiple = false, disabled, onFiles }: {
   children: ReactNode
   label?: string
   multiple?: boolean
-  primary?: boolean
   disabled: boolean
   onFiles: (files: File[]) => void
 }) {
   return (
-    <label className={'button file-button ' + (primary ? 'primary' : 'outline')}>
+    <label className="button file-button">
       {children}
       <input type="file" className="sr-only" accept={allowedImages} aria-label={label} multiple={multiple} disabled={disabled}
         onChange={(event) => {

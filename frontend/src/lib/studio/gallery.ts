@@ -30,14 +30,7 @@ export function toStudioPhoto(source: CanvasImageSource, width: number, height: 
   }
   context.drawImage(source, 0, 0, canvas.width, canvas.height)
 
-  const thumb = document.createElement('canvas')
-  const thumbScale = Math.min(1, 192 / Math.max(width, height))
-  thumb.width = Math.max(1, Math.round(width * thumbScale))
-  thumb.height = Math.max(1, Math.round(height * thumbScale))
-  const thumbContext = thumb.getContext('2d')
-  if (!thumbContext) throw new Error('미리보기를 만들 수 없어요.')
-  thumbContext.drawImage(canvas, 0, 0, thumb.width, thumb.height)
-  return { id: crypto.randomUUID(), name, image: canvas, thumbnail: thumb.toDataURL('image/webp', 0.82), transform: defaultTransform }
+  return { id: crypto.randomUUID(), name, image: canvas, transform: defaultTransform }
 }
 
 export async function prepareGalleryPhoto(file: File): Promise<StudioPhoto> {
