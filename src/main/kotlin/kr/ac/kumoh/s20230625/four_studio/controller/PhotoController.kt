@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
 import kr.ac.kumoh.s20230625.four_studio.dto.PhotoResponse
+import kr.ac.kumoh.s20230625.four_studio.service.PhotoFileService
 import kr.ac.kumoh.s20230625.four_studio.service.PhotoService
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -20,7 +21,8 @@ import java.util.UUID
 @Tag(name = "Photo", description = "사진 관리 API")
 @SecurityRequirement(name = "bearerAuth")
 class PhotoController(
-    private val service: PhotoService
+    private val service: PhotoService,
+    private val fileService: PhotoFileService? = null
 ) {
     @GetMapping
     @Operation(summary = "나의 사진 목록 조회")
@@ -43,7 +45,12 @@ class PhotoController(
         @AuthenticationPrincipal jwt: Jwt?,
         @PathVariable id: UUID
     ): ResponseEntity<Void> {
-        service.delete(id, jwt.requireUserId())
+        val userId = jwt.requireUserId()
+        if (fileService != null) {
+            fileService.delete(id, userId)
+        } else {
+            service.delete(id, userId)
+        }
         return ResponseEntity.noContent().build()
     }
 }

@@ -27,3 +27,14 @@ spring:
             - ES256
           audiences:
             - authenticated
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+four-studio:
+  storage:
+    url: ${SUPABASE_URL:https://smvarozvkrsrifgwxkhb.supabase.co}
+    bucket: ${SUPABASE_STORAGE_BUCKET:photos}
+    key: ${SUPABASE_STORAGE_KEY}

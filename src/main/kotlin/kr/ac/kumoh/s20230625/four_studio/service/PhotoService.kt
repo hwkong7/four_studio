@@ -27,22 +27,27 @@ class PhotoService(
         return PhotoResponse.from(photo)
     }
 
-    // TODO: Storage 연동 시 이미지 업로드와 파일 형식별 확장자를 처리한다.
     @Transactional
-    fun create(userId: UUID, request: CreatePhotoRequest): PhotoResponse {
-        if (frameRepository.findById(request.frameId) == null) {
-            throw NoSuchElementException("프레임을 찾을 수 없습니다.")
-        }
-
-        val id = UUID.randomUUID()
+    fun create(
+        userId: UUID,
+        request: CreatePhotoRequest,
+        id: UUID = UUID.randomUUID(),
+        storagePath: String = "$userId/$id.png"
+    ): PhotoResponse {
+        requireFrame(request.frameId)
         val photo = photoRepository.save(
-            request.toEntity(id, userId, "$userId/$id.png")
+            request.toEntity(id, userId, storagePath)
         )
 
         return PhotoResponse.from(photo)
     }
 
-    // TODO: Storage 연동 시 이미지 파일도 함께 삭제한다.
+    fun requireFrame(frameId: UUID) {
+        if (frameRepository.findById(frameId) == null) {
+            throw NoSuchElementException("프레임을 찾을 수 없습니다.")
+        }
+    }
+
     @Transactional
     fun delete(id: UUID, userId: UUID) {
         photoBookItemRepository.deleteAllByPhotoIdAndUserId(id, userId)
