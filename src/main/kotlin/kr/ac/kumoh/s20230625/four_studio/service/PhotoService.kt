@@ -14,7 +14,8 @@ import java.util.UUID
 class PhotoService(
     private val photoRepository: PhotoRepository,
     private val photoBookItemRepository: PhotoBookItemRepository,
-    private val frameRepository: FrameRepository
+    private val frameRepository: FrameRepository,
+    private val paymentService: PaymentService? = null
 ) {
     fun findAll(userId: UUID): List<PhotoResponse> =
         photoRepository.findAllByUserId(userId)
@@ -34,7 +35,7 @@ class PhotoService(
         id: UUID = UUID.randomUUID(),
         storagePath: String = "$userId/$id.png"
     ): PhotoResponse {
-        requireFrame(request.frameId)
+        requireFrameAccess(userId, request.frameId)
         val photo = photoRepository.save(
             request.toEntity(id, userId, storagePath)
         )
@@ -42,10 +43,10 @@ class PhotoService(
         return PhotoResponse.from(photo)
     }
 
-    fun requireFrame(frameId: UUID) {
-        if (frameRepository.findById(frameId) == null) {
-            throw NoSuchElementException("프레임을 찾을 수 없습니다.")
-        }
+    fun requireFrameAccess(userId: UUID, frameId: UUID) {
+        val frame = frameRepository.findById(frameId)
+            ?: throw NoSuchElementException("프레임을 찾을 수 없습니다.")
+        paymentService?.requireCollectionAccess(userId, frame.collectionId)
     }
 
     @Transactional

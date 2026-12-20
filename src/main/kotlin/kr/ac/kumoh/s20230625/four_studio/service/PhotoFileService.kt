@@ -33,7 +33,7 @@ class PhotoFileService(
     }
 
     fun upload(userId: UUID, frameId: UUID, file: MultipartFile): PhotoResponse {
-        photoService.requireFrame(frameId)
+        photoService.requireFrameAccess(userId, frameId)
         val format = validateImage(file)
         val id = UUID.randomUUID()
         val path = "$userId/$id.${format.extension}"

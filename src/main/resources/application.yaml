@@ -10,3 +10,8 @@ springdoc:
 scalar:
   enabled: true
   url: /v3/api-docs
+
+four-studio:
+  payments:
+    enabled: ${FOUR_STUDIO_PAYMENTS_ENABLED:false}
+    secret-key: ${TOSS_PAYMENTS_SECRET_KEY:}
