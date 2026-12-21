@@ -228,13 +228,22 @@ button:disabled { cursor: not-allowed; }
 .printer { display: flex; flex: none; flex-direction: column; align-items: center; width: 390px; }
 .printer-slot { width: 100%; height: 34px; border-radius: 17px; background: var(--ink); box-shadow: 0 0 0 2px rgb(255 255 255 / .18); }
 .printer-paper { width: 304px; margin-top: -17px; padding: 0 26px 34px; overflow: hidden; }
-.printer .strip { width: 100%; border-radius: 0 0 6px 6px; box-shadow: 0 14px 26px rgb(20 14 24 / .3); animation: print 2.6s cubic-bezier(.3, .1, .3, 1); }
-@keyframes print { from { transform: translateY(-101%); } }
+.printer .strip { width: 100%; border-radius: 0 0 6px 6px; box-shadow: 0 14px 26px rgb(20 14 24 / .3); animation: print 3.6s linear both; }
+@keyframes print { 0%, 10% { transform: translateY(-101%); } 22%, 28% { transform: translateY(-80%); } 40%, 46% { transform: translateY(-58%); } 58%, 64% { transform: translateY(-37%); } 76%, 82% { transform: translateY(-16%); } 100% { transform: none; } }
+.printer-slot { position: relative; }
+.printer-slot::after { position: absolute; top: 50%; right: 18px; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: #7ed38f; content: ""; }
+.printing .printer-slot::after { background: #ffd35a; animation: blink .5s steps(2) infinite; }
+.printing .printer { animation: hum .18s linear infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+@keyframes hum { 50% { transform: translateY(1px); } }
+.printing .print-panel > :not(h1, .printing-note) { display: none; }
+.print-panel > * { transition: opacity .4s; }
+.printing-note { font-weight: 700; opacity: .8; }
 .snip-slot { position: absolute; border: 3px dashed #fff; border-radius: 4px; outline: 2px solid var(--ink); background: rgb(34 28 38 / .5); }
 .snip-slot[aria-pressed="true"] { background: transparent; }
 .print-panel { display: flex; flex-direction: column; gap: 22px; width: 100%; min-width: 0; max-width: 460px; }
 .print-panel h1 { font-size: 60px; line-height: 1.12; }
-.snipped { width: 300px; aspect-ratio: 86 / 46; box-shadow: 0 14px 26px rgb(20 14 24 / .3); transform: rotate(-2deg); }
+.snipped { width: 300px; aspect-ratio: 86 / 46; box-shadow: 0 14px 26px rgb(20 14 24 / .3); }
 .snipped img { display: block; width: 100%; border-radius: 4px; }
 .print-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .print-buttons .button { padding: 0 12px; }

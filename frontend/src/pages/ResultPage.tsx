@@ -21,6 +21,8 @@ export function ResultPage() {
   const loggedIn = useAuthStore((state) => !!state.tokens)
   const { photos, bw, result, reset } = useStudioStore()
   const frame = result?.frame
+  // 사진이 인쇄기에서 다 나올 때까지 버튼을 잠시 숨긴다.
+  const [printed, setPrinted] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [snipping, setSnipping] = useState(false)
   const [cut, setCut] = useState(1)
   const [cutBlob, setCutBlob] = useState<Blob>()
@@ -99,11 +101,11 @@ export function ResultPage() {
   }
 
   return (
-    <div className={'print' + (snipping ? ' snipping' : '')}>
+    <div className={'print' + (printed ? '' : ' printing') + (snipping ? ' snipping' : '')}>
       <div className="printer">
         <div className="printer-slot" />
         <div className="printer-paper">
-          <div className="strip">
+          <div className="strip" onAnimationEnd={() => setPrinted(true)}>
             {stripUrl && <img src={stripUrl} alt={frame.name + ' 프레임으로 완성한 네컷'} />}
             {snipping && photos.map((_, index) => <button key={index} type="button" className="snip-slot" style={slotStyle(index, 3)}
               aria-label={`${index + 1}번째 컷 오리기`} aria-pressed={index === cut} onClick={() => setCut(index)} />)}
@@ -111,7 +113,8 @@ export function ResultPage() {
         </div>
       </div>
       <section className="print-panel">
-        <h1>{snipping ? '한 컷만 오렸어요' : '사진이 나왔어요'}</h1>
+        <h1 role="status">{snipping ? '한 컷만 오렸어요' : printed ? '사진이 나왔어요' : '사진을 인쇄하고 있어요'}</h1>
+        {!printed && <p className="printing-note">잠깐만요, 기계에서 한 장씩 뽑고 있어요.</p>}
         {snipping && <div className="snipped">{cutUrl && <img src={cutUrl} alt={`${cut + 1}번째 컷`} />}</div>}
         {error && <p className="notice" role="alert">{error}</p>}
         <div className="print-buttons">
