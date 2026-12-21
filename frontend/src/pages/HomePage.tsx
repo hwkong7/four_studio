@@ -42,7 +42,7 @@ export function HomePage() {
               <div className="poster-strips" aria-hidden="true">
                 {seasonFrames.slice(0, 3).map((frame) => <div key={frame.id} className="strip"><SampleStrip frame={frame} /></div>)}
               </div>
-            </aside> : <div className="photobox-sample" aria-hidden="true">
+            </aside> : frames.length > 0 && <div className="photobox-sample" aria-hidden="true">
               {shown.slice(0, 2).map((name) => {
                 const frame = frames.find((item) => item.name === name)
                 return frame && <div key={name} className="strip"><SampleStrip frame={frame} /></div>
