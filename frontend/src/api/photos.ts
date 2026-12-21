@@ -65,6 +65,10 @@ export async function addToBook(bookId: string, photoId: string) {
   await memberApi.post(`photo-books/${bookId}/photos`, { photoId })
 }
 
+export async function orderBook(bookId: string, photoIds: string[]) {
+  await memberApi.put(`photo-books/${bookId}/photos/order`, { photoIds })
+}
+
 export async function removeFromBook(bookId: string, photoId: string) {
   await memberApi.delete(`photo-books/${bookId}/photos/${photoId}`)
 }

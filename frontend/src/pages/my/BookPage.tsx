@@ -5,7 +5,7 @@ import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { errorMessage } from '../../api/client'
-import { addToBook, bookQuery, booksKey, booksQuery, deleteBook, photosQuery, removeFromBook } from '../../api/photos'
+import { addToBook, bookQuery, booksKey, booksQuery, deleteBook, orderBook, photosQuery, removeFromBook } from '../../api/photos'
 import { BookForm } from '../../components/BookForm'
 import { ErrorState, LoadingState } from '../../components/Catalog'
 import { MemberPhoto } from '../../components/MemberPhoto'
@@ -59,6 +59,11 @@ export function BookPage() {
     mutationFn: (photoId: string) => removeFromBook(id, photoId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: booksKey }),
   })
+  // 맨 앞 네컷이 포토북 표지가 되므로, 고른 네컷을 맨 앞으로 옮긴다.
+  const cover = useMutation({
+    mutationFn: (photoId: string) => orderBook(id, [photoId, ...(detail.data?.items ?? []).map((item) => item.photoId).filter((item) => item !== photoId)]),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: booksKey }),
+  })
   const remove = useMutation({
     mutationFn: () => deleteBook(id),
     onSuccess: async () => {
@@ -77,7 +82,7 @@ export function BookPage() {
   }
 
   const { book, items } = detail.data
-  const error = remove.error ?? takeOut.error
+  const error = remove.error ?? takeOut.error ?? cover.error
 
   return <>
     <Link className="line-link" to="/photobooks"><Icon name="back" />포토북 목록으로</Link>
@@ -94,7 +99,12 @@ export function BookPage() {
     <PhotoLines items={items.map(({ photoId }, index) => ({ id: photoId, order: index + 1 }))}>
       {(photo, style) => <>
         <Link className="hanging" style={style} to={'/mypage/photos/' + photo.id} aria-label={`${photo.order}번째 네컷 크게 보기`}><MemberPhoto id={photo.id} /></Link>
-        <button type="button" className="line-link" aria-label={`${photo.order}번째 네컷 빼기`} disabled={takeOut.isPending} onClick={() => takeOut.mutate(photo.id)}>빼기</button>
+        <span className="book-item-actions">
+          {photo.order === 1
+            ? <span className="cover-mark"><Icon name="star" />표지</span>
+            : <button type="button" className="line-link" aria-label={`${photo.order}번째 네컷을 표지로`} disabled={cover.isPending} onClick={() => cover.mutate(photo.id)}><Icon name="star" />표지로</button>}
+          <button type="button" className="line-link" aria-label={`${photo.order}번째 네컷 빼기`} disabled={takeOut.isPending} onClick={() => takeOut.mutate(photo.id)}><Icon name="minus" />빼기</button>
+        </span>
       </>}
     </PhotoLines>
     <div className="print-links">
