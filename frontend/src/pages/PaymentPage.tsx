@@ -45,8 +45,9 @@ export function PaymentPage() {
   if (!loggedIn) return <Navigate to="/login" replace state={{ from: location.pathname + location.search, notice: '결제를 마무리하려면 다시 로그인해주세요.' }} />
   if (payment.data === 'PAID') {
     return <Booth title="결제가 끝났어요" say="메리 크리스마스!" image={dog}>
-      <p role="status">이제 결제한 프레임으로 네컷을 완성할 수 있어요. 테스트 결제라 실제 돈은 나가지 않았어요.</p>
+      <p role="status">이제 결제한 프레임으로 네컷을 완성할 수 있어요.</p>
       <Link className="button primary" to="/studio/frames" replace>프레임 고르러 가기</Link>
+      <p className="small">테스트 결제라 실제 돈은 나가지 않았어요.</p>
     </Booth>
   }
   if (payment.isError || (payment.data && payment.data !== 'CONFIRMING')) {

@@ -116,7 +116,7 @@ export function FramesPage() {
           <Link className="line-link picker-back" to="/studio/edit">사진 다시 다듬기</Link>
           {locked && available && paymentsOpen
             ? <button type="button" className="button primary" disabled={checking || entitlements.isError || payment.isPending} onClick={() => buy(collection.id)}>
-              {checking ? '확인하는 중이에요' : payment.isPending ? '결제창을 여는 중이에요' : `${priceLabel(collection.price)} 결제하기`}
+              {checking || payment.isPending ? <span className="spinner" role="status" aria-label={checking ? '확인하는 중' : '결제창을 여는 중'} /> : `${priceLabel(collection.price)} 결제하기`}
             </button>
             : <button type="button" className="button primary" disabled={locked || !available || printing} onClick={() => void print(frame)}>
               {!available ? '지금은 쓸 수 없어요' : locked ? '결제 준비 중이에요' : printing ? '만드는 중이에요' : '이 프레임으로 완성하기'}
