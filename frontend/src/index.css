@@ -255,7 +255,8 @@ button:disabled { cursor: not-allowed; }
 .snipped { width: 300px; aspect-ratio: 86 / 46; box-shadow: 0 14px 26px rgb(20 14 24 / .3); }
 .snipped img { display: block; width: 100%; border-radius: 4px; }
 .print-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.print-buttons .button { padding: 0 12px; }
+.print-buttons .button { padding: 0 10px; white-space: normal; word-break: keep-all; text-align: center; line-height: 1.25; }
+@media (max-width: 430px) { .print-buttons .button:not(.primary) { font-size: 15px; gap: 6px; } }
 .print-buttons .primary { grid-column: 1 / -1; min-height: 62px; font-size: 19px; }
 /* 공유를 지원하지 않는 브라우저에서는 버튼이 하나 줄어 마지막 버튼을 넓힌다. */
 .print-buttons > :last-child:nth-child(even) { grid-column: 1 / -1; }
@@ -481,3 +482,4 @@ button:disabled { cursor: not-allowed; }
   .start-cap::after { inset: 9px; }
   .start-button b { font-size: 15px; }
 }
+@media (max-width: 400px) { .rack-name { font-size: 13px; overflow-wrap: anywhere; } }
