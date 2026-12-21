@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { useNavigate } from 'react-router'
 import { framesQuery } from '../api/catalog'
 import { useSeasonCollection } from '../components/SeasonNotice'
@@ -36,11 +37,13 @@ export function HomePage() {
         <div className="photobox-body">
           <div className="photobox-side">
             {season ? <aside className="poster" aria-label="기간 한정 프레임 안내">
-              <span className="poster-when">{availabilityLabel(season)} 한정</span>
-              <h2>{collectionName(season)}<br />프레임 {seasonFrames.length}종</h2>
-              <p>{seasonFrames.length}종 모두 {priceLabel(season.price)}</p>
+              <div className="poster-text">
+                <span className="poster-when">{availabilityLabel(season)} 한정</span>
+                <h2>{collectionName(season)}<br />프레임 {seasonFrames.length}종</h2>
+                <p>{seasonFrames.length}종 모두 {priceLabel(season.price)}</p>
+              </div>
               <div className="poster-strips" aria-hidden="true">
-                {seasonFrames.slice(0, 3).map((frame) => <div key={frame.id} className="strip"><SampleStrip frame={frame} /></div>)}
+                {seasonFrames.slice(0, 4).map((frame, index) => <div key={frame.id} className="strip" style={{ '--i': index } as CSSProperties}><SampleStrip frame={frame} /></div>)}
               </div>
             </aside> : frames.length > 0 && <div className="photobox-sample" aria-hidden="true">
               {shown.slice(0, 2).map((name) => {
@@ -48,16 +51,19 @@ export function HomePage() {
                 return frame && <div key={name} className="strip"><SampleStrip frame={frame} /></div>
               })}
             </div>}
-            <div className="outlet"><span>사진 출구</span><i /></div>
+            <div className="side-bottom">
+              <button type="button" className="start-button" disabled={leaving} onClick={enter}>
+                <span className="start-cap" aria-hidden="true" />
+                <b>촬영하기</b>
+              </button>
+              <div className="outlet"><span>사진 출구</span><i /></div>
+            </div>
           </div>
           <div className="doorway">
             <div className="rod" aria-hidden="true" />
             <div className="stool" aria-hidden="true" />
             <div className="booth-curtain" aria-hidden="true" />
-            <div className="doorway-call">
-              <p>소중한 순간을,<br />나만의 네컷으로.</p>
-              <button type="button" className="button" disabled={leaving} onClick={enter}>사진 찍으러 들어가기</button>
-            </div>
+            <span className="vacant"><i aria-hidden="true" />비어 있음</span>
           </div>
         </div>
         <div className="wheels" aria-hidden="true"><i /><i /></div>
