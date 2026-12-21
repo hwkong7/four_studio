@@ -56,15 +56,21 @@ export function AlbumPage() {
 
   return (
     <div className="album">
-      <AlbumHeading title={loggedIn ? '이 기기 앨범' : '내 앨범'} description={<>여기 넣은 사진은 이 기기에만 보관돼요.
+      <AlbumHeading title={loggedIn ? '이 기기 앨범' : '내 앨범'} description={(loggedIn || items.length > 0) && <>여기 넣은 사진은 이 기기에만 보관돼요.
         {!loggedIn && <> <Link className="line-link" to="/login" state={{ from: '/mypage' }}>로그인하고 나의 네컷 보기</Link></>}</>}>
         {items.length > 0 && <button type="button" className="button primary" onClick={shootAgain}>새로 찍기</button>}
       </AlbumHeading>
       {album.isPending && <LoadingState label="앨범을 여는 중이에요." />}
       {album.isError && <ErrorState message="이 브라우저에서 앨범을 열지 못했어요." retry={() => album.refetch()} />}
       {album.isSuccess && items.length === 0 && <EmptyAlbum title="첫 네컷을 걸어볼까요?">
-        <p>네컷을 완성하고 ‘앨범에 넣기’를 누르면 이 줄에 걸려요.</p>
-        <button type="button" className="button primary" onClick={shootAgain}>첫 네컷 찍기</button>
+        {loggedIn ? <>
+          <p>네컷을 완성하고 ‘앨범에 넣기’를 누르면 이 줄에 걸려요.</p>
+          <button type="button" className="button primary" onClick={shootAgain}>첫 네컷 찍기</button>
+        </> : <>
+          <p>로그인하면 찍은 네컷이 계정에 모여서 휴대폰과 컴퓨터 어디서나 볼 수 있어요.</p>
+          <Link className="button primary" to="/login" state={{ from: '/studio' }}>로그인하고 시작하기</Link>
+          <button type="button" className="line-link" onClick={shootAgain}>로그인 없이 찍기 (이 기기에만 저장)</button>
+        </>}
       </EmptyAlbum>}
       <PhotoLines items={items}>
         {(item, style) => <>
