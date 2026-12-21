@@ -96,7 +96,7 @@ export function FramesPage() {
           <strong>{collectionName(collection)} 한정 프레임</strong>
           <span>{availabilityLabel(collection)}</span>
           <span className="season-price">{rack.length}종 모두 {priceLabel(collection.price)}</span>
-          <small>{!paymentsOpen ? '결제는 준비 중이에요. 미리보기는 마음껏 해보세요.' : locked ? '한 번 결제하면 모두 쓸 수 있어요. 테스트 결제라 돈은 나가지 않아요.' : '결제했어요. 모두 쓸 수 있어요.'}</small>
+          <small>{!paymentsOpen ? '결제는 준비 중이에요. 미리보기는 마음껏 해보세요.' : locked ? (loggedIn ? '한 번 결제하면 모두 쓸 수 있어요. 테스트 결제라 돈은 나가지 않아요.' : '결제는 로그인 후 할 수 있어요. 한 번 결제하면 모두 쓸 수 있어요.') : '결제했어요. 모두 쓸 수 있어요.'}</small>
         </aside>}
         <ul className="rack" style={{ '--count': rack.length } as CSSProperties}>
           {rack.map((item) => <li key={item.id}>
@@ -116,7 +116,7 @@ export function FramesPage() {
           <Link className="line-link picker-back" to="/studio/edit">사진 다시 다듬기</Link>
           {locked && available && paymentsOpen
             ? <button type="button" className="button primary" disabled={checking || entitlements.isError || payment.isPending} onClick={() => buy(collection.id)}>
-              {checking || payment.isPending ? <span className="spinner" role="status" aria-label={checking ? '확인하는 중' : '결제창을 여는 중'} /> : `${priceLabel(collection.price)} 결제하기`}
+              {checking || payment.isPending ? <span className="spinner" role="status" aria-label={checking ? '확인하는 중' : '결제창을 여는 중'} /> : `${loggedIn ? '' : '로그인하고 '}${priceLabel(collection.price)} 결제하기`}
             </button>
             : <button type="button" className="button primary" disabled={locked || !available || printing} onClick={() => void print(frame)}>
               {!available ? '지금은 쓸 수 없어요' : locked ? '결제 준비 중이에요' : printing ? '만드는 중이에요' : '이 프레임으로 완성하기'}
