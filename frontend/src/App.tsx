@@ -28,7 +28,7 @@ import { BooksPage } from './pages/my/BooksPage'
 import { MemberLayout } from './pages/my/MemberLayout'
 import { PhotoPage } from './pages/my/PhotoPage'
 import { PhotosPage } from './pages/my/PhotosPage'
-import { useAuthStore } from './store/auth'
+import { useAuthStore, useDisplayName } from './store/auth'
 import { useStudioStore } from './store/studio'
 
 function ScrollToTop() {
@@ -44,6 +44,7 @@ const authPaths = ['/login', '/signup', '/mail', '/forgot-password', '/reset-pas
 export default function App() {
   const { pathname, state } = useLocation()
   const loggedIn = useAuthStore((state) => !!state.tokens)
+  const name = useDisplayName()
   const frames = useQuery(framesQuery)
   const frameId = useStudioStore((state) => state.frameId)
   const { wall, style } = frameTheme(frameId ? currentFrame(frames.data ?? [], frameId) : undefined)
@@ -65,8 +66,8 @@ export default function App() {
             ? <button type="button" className="line-link" onClick={() => void askConfirm({ title: '로그아웃할까요?', message: '이 기기에서 로그아웃해요. 보관한 네컷과 포토북은 계정에 그대로 남아요.', ok: '로그아웃' }).then((ok) => { if (ok) void logout() })}><Icon name="logout" />로그아웃</button>
             : <Link to="/login" state={authPaths.includes(pathname) ? state : { from: pathname }} className="line-link"><Icon name="login" />로그인</Link>}
           {loggedIn
-            ? <Link to="/mypage" className="line-link">나의 네컷</Link>
-            : <Link to="/album" className="line-link">내 앨범</Link>}
+            ? <Link to="/mypage" className="line-link"><Icon name="album" />나의 네컷</Link>
+            : <Link to="/album" className="line-link"><Icon name="album" />내 앨범</Link>}
         </nav>
       </header>
       <main id="main">

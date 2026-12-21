@@ -1,3 +1,4 @@
+import { useDisplayName } from '../../store/auth'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { framesQuery } from '../../api/catalog'
@@ -11,11 +12,12 @@ import { PhotoLines } from '../../components/PhotoLines'
 import { dateLabel } from '../../lib/date'
 
 export function PhotosPage() {
+  const name = useDisplayName()
   const photos = useQuery(photosQuery)
   const { data: frames = [] } = useQuery(framesQuery)
 
   return <>
-    <AlbumHeading title="나의 네컷" description="내 계정에 보관한 네컷이에요. 다른 기기에서도 볼 수 있어요.">
+    <AlbumHeading title={name ? `${name}님의 네컷` : '나의 네컷'} description="내 계정에 보관한 네컷이에요. 다른 기기에서도 볼 수 있어요.">
       {!!photos.data?.length && <Link className="button primary" to="/studio">네컷 찍기</Link>}
     </AlbumHeading>
     {photos.isPending && <LoadingState label="네컷을 가져오는 중이에요." />}
