@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { Frame } from '../types/catalog'
 
-export const defaultFrameName = 'Blue Hour'
+export const defaultFrameName = 'Pure White'
 const darkInk = '#221C26'
 const white = '#FFFFFF'
 
