@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -37,7 +38,7 @@ export function BookForm({ book, onSaved, onClose }: { book?: PhotoBook; onSaved
       <Field label="설명 (안 적어도 돼요)" name="description" maxLength={300} value={description} onChange={(event) => setDescription(event.target.value)} />
       {save.isError && <p className="notice" role="alert">{errorMessage(save.error, '포토북을 저장하지 못했어요. 다시 시도해주세요.')}</p>}
       <button type="submit" className="button primary" disabled={save.isPending}>{save.isPending ? '잠시만요' : book ? '고치기' : '만들기'}</button>
-      <button type="button" className="line-link" onClick={onClose}>닫기</button>
+      <button type="button" className="line-link" onClick={onClose}><Icon name="close" />닫기</button>
     </form>
   </Modal>
 }

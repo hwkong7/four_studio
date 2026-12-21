@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { askConfirm } from '../store/confirm'
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
@@ -119,26 +120,26 @@ export function ResultPage() {
         {error && <p className="notice" role="alert">{error}</p>}
         <div className="print-buttons">
           <a className="button primary" href={url} download={fileName} aria-disabled={!url}>
-            {snipping ? '이 컷 PNG 다운로드' : 'PNG 다운로드'}
+            <Icon name="download" />{snipping ? '이 컷 PNG 다운로드' : 'PNG 다운로드'}
           </a>
-          {shareData && <button type="button" className="button" onClick={() => void share()}>공유하기</button>}
-          <button type="button" className="button" disabled={!url} onClick={() => window.print()}>프린트하기</button>
+          {shareData && <button type="button" className="button" onClick={() => void share()}><Icon name="share" />공유하기</button>}
+          <button type="button" className="button" disabled={!url} onClick={() => window.print()}><Icon name="print" />프린트하기</button>
           <button type="button" className="button" onClick={() => setSnipping(!snipping)}>
             {!snipping && <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
               <circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M8.5 8 L20 18 M8.5 16 L20 6" />
             </svg>}
             {snipping ? '네 컷 다 보기' : '한 컷 오리기'}
           </button>
-          <button type="button" className="button" disabled={!blob} onClick={() => void keep()}>이 기기 앨범에 넣기</button>
+          <button type="button" className="button" disabled={!blob} onClick={() => void keep()}><Icon name="album" />이 기기 앨범에 넣기</button>
         </div>
         {!snipping && (result.photoId
           ? <p className="notice info" role="status">나의 네컷에 보관했어요. <Link className="line-link" to={'/mypage/photos/' + result.photoId}>보러 가기</Link></p>
-          : <button type="button" className="button" disabled={keeping} onClick={() => void keepInAccount()}>{keeping ? '보관하는 중이에요' : loggedIn ? '계정에 보관하기' : '로그인하고 계정에 보관하기'}</button>)}
+          : <button type="button" className="button" disabled={keeping} onClick={() => void keepInAccount()}><Icon name="cloud" />{keeping ? '보관하는 중이에요' : loggedIn ? '계정에 보관하기' : '로그인하고 계정에 보관하기'}</button>)}
         {!snipping && upload.isError && <p className="notice" role="alert">{errorMessage(upload.error, '보관하지 못했어요. 사진은 그대로 있으니 다시 시도해주세요.')}</p>}
         <p className="small">휴대폰에서 저장이 안 되면 사진을 길게 눌러 저장하세요.</p>
         <div className="print-links">
-          <button type="button" className="line-link" onClick={() => void restart()}>한 번 더 찍기</button>
-          <Link className="line-link" to="/studio/frames">프레임 바꾸기</Link>
+          <button type="button" className="line-link" onClick={() => void restart()}><Icon name="camera" />한 번 더 찍기</button>
+          <Link className="line-link" to="/studio/frames"><Icon name="frame" />프레임 바꾸기</Link>
         </div>
       </section>
       {url && <img className={'paper' + (snipping ? ' paper-cut' : '')} src={url} alt="" />}

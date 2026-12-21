@@ -23,7 +23,7 @@ button:disabled { cursor: not-allowed; }
 #main { display: flex; flex: 1; flex-direction: column; }
 .site-header { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 1240px; min-height: 68px; margin: 0 auto; padding: 0 var(--pad); }
 .brand { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--display); font-size: 24px; }
-.line-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.line-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 16px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .small { font-size: 14px; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 26px; border-radius: 16px; background: #fff; color: var(--ink); font-size: 17px; font-weight: 800; line-height: 1; white-space: nowrap; }
@@ -448,3 +448,4 @@ button:disabled { cursor: not-allowed; }
 .confirm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .confirm-buttons .button:not(.primary) { background: #efedf0; color: var(--ink); }
 .confirm-buttons .danger { background: var(--red); color: #fff; }
+.icon { flex: none; width: 1.15em; height: 1.15em; }

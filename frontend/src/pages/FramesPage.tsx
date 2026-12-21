@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
@@ -58,10 +59,10 @@ export function FramesPage() {
     const { title, say, help } = problemOf(collections.error ?? frames.error)
     return <Booth title={title} say={say} image={dog}>
       <p role="alert">{help} 고른 사진은 그대로 있어요.</p>
-      <button type="button" className="button primary" onClick={() => void retry(reload)}>다시 불러오기</button>
+      <button type="button" className="button primary" onClick={() => void retry(reload)}><Icon name="retry" />다시 불러오기</button>
       <button type="button" className="button" onClick={() => void savePlain()}>{plain === 'saved' ? '저장했어요' : '프레임 없이 저장하기'}</button>
       {plain === 'failed' && <p className="notice" role="alert">저장하지 못했어요. 다시 눌러주세요.</p>}
-      <Link className="line-link" to="/studio/edit">사진 다듬기로 돌아가기</Link>
+      <Link className="line-link" to="/studio/edit"><Icon name="back" />사진 다듬기로 돌아가기</Link>
     </Booth>
   }
   if (!collections.data || !frames.data) return <LoadingState />

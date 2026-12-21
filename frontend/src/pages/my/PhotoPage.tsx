@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon'
 import { askConfirm } from '../../store/confirm'
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -54,7 +55,7 @@ export function PhotoPage() {
       <h1>{frameName}</h1>
       <p>{dateLabel(photo.createdAt)} 보관했어요.</p>
       {error && <p className="notice" role="alert">{errorMessage(error, '요청을 처리하지 못했어요. 다시 시도해주세요.')}</p>}
-      <a className="button primary" href={url} download={`four-studio-${id.slice(0, 8)}.png`} aria-disabled={!url}>저장하기</a>
+      <a className="button primary" href={url} download={`four-studio-${id.slice(0, 8)}.png`} aria-disabled={!url}><Icon name="download" />저장하기</a>
       <fieldset className="book-checks" disabled={toggle.isPending}>
         <legend>이 네컷을 넣을 포토북</legend>
         {books.isError && <p>포토북을 가져오지 못했어요. <button type="button" className="line-link" onClick={() => void books.refetch()}>다시 시도</button></p>}
@@ -68,7 +69,7 @@ export function PhotoPage() {
       </fieldset>
       <button type="button" className="line-link" disabled={remove.isPending}
         onClick={() => void askConfirm({ title: '이 네컷을 지울까요?', message: '모든 포토북에서도 빠지고 되돌릴 수 없어요.', ok: '지우기', danger: true }).then((ok) => { if (ok) remove.mutate() })}>
-        {remove.isPending ? '지우는 중이에요' : '네컷 지우기'}
+        <Icon name="trash" />{remove.isPending ? '지우는 중이에요' : '네컷 지우기'}
       </button>
     </section>
   </div>

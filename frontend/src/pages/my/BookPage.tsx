@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon'
 import { askConfirm } from '../../store/confirm'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
@@ -43,7 +44,7 @@ function PhotoPicker({ detail, onClose }: { detail: PhotoBookDetail; onClose: ()
     {!!available?.length && <button type="button" className="button primary" disabled={!selected.length || add.isPending} onClick={() => add.mutate()}>
       {add.isPending ? '넣는 중이에요' : selected.length ? `${selected.length}장 넣기` : '네컷을 골라주세요'}
     </button>}
-    <button type="button" className="line-link" onClick={onClose}>닫기</button>
+    <button type="button" className="line-link" onClick={onClose}><Icon name="close" />닫기</button>
   </Modal>
 }
 
@@ -71,7 +72,7 @@ export function BookPage() {
   if (detail.isError) {
     const missing = isAxiosError(detail.error) && [400, 404].includes(detail.error.response?.status ?? 0)
     return missing
-      ? <section className="state-panel"><h1>포토북을 찾을 수 없어요</h1><Link className="button primary" to="/photobooks">포토북 목록으로</Link></section>
+      ? <section className="state-panel"><h1>포토북을 찾을 수 없어요</h1><Link className="button primary" to="/photobooks"><Icon name="back" />포토북 목록으로</Link></section>
       : <ErrorState message={errorMessage(detail.error, '포토북을 가져오지 못했어요.')} retry={() => detail.refetch()} />
   }
 
@@ -79,14 +80,14 @@ export function BookPage() {
   const error = remove.error ?? takeOut.error
 
   return <>
-    <Link className="line-link" to="/photobooks">포토북 목록으로</Link>
+    <Link className="line-link" to="/photobooks"><Icon name="back" />포토북 목록으로</Link>
     <div className="album-heading">
       <div>
         <h1>{book.name}</h1>
         {book.description && <p>{book.description}</p>}
         <p>네컷 {items.length}장, {dateLabel(book.createdAt)} 만듦</p>
       </div>
-      <button type="button" className="button primary" onClick={() => setOpen('add')}>네컷 넣기</button>
+      <button type="button" className="button primary" onClick={() => setOpen('add')}><Icon name="plus" />네컷 넣기</button>
     </div>
     {error && <p className="notice" role="alert">{errorMessage(error, '요청을 처리하지 못했어요. 다시 시도해주세요.')}</p>}
     {items.length === 0 && <p className="album-empty">아직 비어 있어요. ‘네컷 넣기’로 채워보세요.</p>}
@@ -97,9 +98,9 @@ export function BookPage() {
       </>}
     </PhotoLines>
     <div className="print-links">
-      <button type="button" className="line-link" onClick={() => setOpen('edit')}>이름 고치기</button>
+      <button type="button" className="line-link" onClick={() => setOpen('edit')}><Icon name="edit" />이름 고치기</button>
       <button type="button" className="line-link" disabled={remove.isPending}
-        onClick={() => void askConfirm({ title: '이 포토북을 지울까요?', message: '안에 든 네컷은 나의 네컷에 그대로 남아요.', ok: '지우기', danger: true }).then((ok) => { if (ok) remove.mutate() })}>포토북 지우기</button>
+        onClick={() => void askConfirm({ title: '이 포토북을 지울까요?', message: '안에 든 네컷은 나의 네컷에 그대로 남아요.', ok: '지우기', danger: true }).then((ok) => { if (ok) remove.mutate() })}><Icon name="trash" />포토북 지우기</button>
     </div>
     {open === 'edit' && <BookForm book={book} onClose={() => setOpen(null)} onSaved={() => setOpen(null)} />}
     {open === 'add' && <PhotoPicker detail={detail.data} onClose={() => setOpen(null)} />}

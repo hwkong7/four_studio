@@ -1,3 +1,4 @@
+import { Icon } from './Icon'
 import { useEffect, useState } from 'react'
 import { useRetryStore } from '../store/retry'
 import { Modal } from './Modal'
@@ -24,7 +25,7 @@ export function RetryModal() {
       <p>{trying ? '잠시만 기다려주세요. 서버가 쉬고 있었다면 1분쯤 걸릴 수 있어요.' : '잠시 뒤에 다시 눌러주세요.'}</p>
     </div>
     {!trying && <button type="button" className="button primary" onClick={() => void retry(action)}>한 번 더 시도하기</button>}
-    <button type="button" className="line-link" onClick={close}>닫기</button>
+    <button type="button" className="line-link" onClick={close}><Icon name="close" />닫기</button>
   </Modal>
 }
 

@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -17,7 +18,7 @@ export function BooksPage() {
 
   return <>
     <AlbumHeading title="포토북" description="나의 네컷을 골라 한 권으로 묶어요.">
-      {!!books.data?.length && <button type="button" className="button primary" onClick={() => setCreating(true)}>새 포토북</button>}
+      {!!books.data?.length && <button type="button" className="button primary" onClick={() => setCreating(true)}><Icon name="plus" />새 포토북</button>}
     </AlbumHeading>
     {books.isPending && <LoadingState label="포토북을 가져오는 중이에요." />}
     {books.isError && <ErrorState message={errorMessage(books.error, '포토북을 가져오지 못했어요.')} retry={() => books.refetch()} />}

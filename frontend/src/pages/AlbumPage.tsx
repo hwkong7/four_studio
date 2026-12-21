@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { askConfirm } from '../store/confirm'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
@@ -58,7 +59,7 @@ export function AlbumPage() {
     <div className="album">
       <AlbumHeading title={loggedIn ? '이 기기 앨범' : '내 앨범'} description={(loggedIn || items.length > 0) && <>여기 넣은 사진은 이 기기에만 보관돼요.
         {!loggedIn && <> <Link className="line-link" to="/login" state={{ from: '/mypage' }}>로그인하고 나의 네컷 보기</Link></>}</>}>
-        {items.length > 0 && <button type="button" className="button primary" onClick={shootAgain}>새로 찍기</button>}
+        {items.length > 0 && <button type="button" className="button primary" onClick={shootAgain}><Icon name="camera" />새로 찍기</button>}
       </AlbumHeading>
       {album.isPending && <LoadingState label="앨범을 여는 중이에요." />}
       {album.isError && <ErrorState message="이 브라우저에서 앨범을 열지 못했어요." retry={() => album.refetch()} />}
@@ -85,10 +86,10 @@ export function AlbumPage() {
         {opened && <div>
           <img src={urls[opened.id]} alt={dateLabel(opened.createdAt) + ' 넣은 네컷'} />
           {error && <p className="notice" role="alert">{error}</p>}
-          <a className="button primary" href={urls[opened.id]} download={opened.id}>저장하기</a>
+          <a className="button primary" href={urls[opened.id]} download={opened.id}><Icon name="download" />저장하기</a>
           <div className="album-dialog-links">
-            <button type="button" className="line-link" onClick={() => void remove()}>지우기</button>
-            <button type="button" className="line-link" onClick={() => dialog.current?.close()}>닫기</button>
+            <button type="button" className="line-link" onClick={() => void remove()}><Icon name="trash" />지우기</button>
+            <button type="button" className="line-link" onClick={() => dialog.current?.close()}><Icon name="close" />닫기</button>
           </div>
         </div>}
       </dialog>

@@ -1,3 +1,4 @@
+import { Icon } from '../../components/Icon'
 import { useMutation } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
@@ -35,7 +36,7 @@ export function ForgotPasswordPage() {
         error={tried && !validEmail(email) && emailError} onChange={(event) => setEmail(event.target.value)} />
       {submit.isError && <p className="notice" role="alert">{errorMessage(submit.error, '메일을 보내지 못했어요. 다시 시도해주세요.')}</p>}
       <button type="submit" className="button primary" disabled={submit.isPending}>{submit.isPending ? '보내는 중이에요' : '링크 보내기'}</button>
-      <Link className="line-link" to="/login" state={{ from, email }}>로그인으로 돌아가기</Link>
+      <Link className="line-link" to="/login" state={{ from, email }}><Icon name="back" />로그인으로 돌아가기</Link>
     </form>
   </Booth>
 }

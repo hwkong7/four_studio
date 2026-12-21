@@ -1,3 +1,4 @@
+import { Icon } from '../components/Icon'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router'
 import { errorMessage } from '../api/client'
@@ -38,7 +39,7 @@ export function PaymentPage() {
     const canceled = params.get('code')?.includes('CANCEL')
     return <Booth title={canceled ? '결제를 취소했어요' : '결제하지 못했어요'} say="괜찮아요, 다시 해요" image={dog}>
       <p>돈은 나가지 않았고 고른 사진은 그대로 있어요.</p>
-      <Link className="button primary" to="/studio/frames" replace>프레임으로 돌아가기</Link>
+      <Link className="button primary" to="/studio/frames" replace><Icon name="back" />프레임으로 돌아가기</Link>
     </Booth>
   }
   if (!loggedIn) return <Navigate to="/login" replace state={{ from: location.pathname + location.search, notice: '결제를 마무리하려면 다시 로그인해주세요.' }} />
@@ -52,7 +53,7 @@ export function PaymentPage() {
     return <Booth title="결제를 확인하지 못했어요" say="조금만 기다려요" image={dog}>
       <p role="alert">{errorMessage(payment.error, '결제 결과를 확인하지 못했어요.')} 다시 확인해도 두 번 결제되지 않아요.</p>
       <button type="button" className="button primary" disabled={payment.isFetching} onClick={() => void payment.refetch()}>{payment.isFetching ? '확인하는 중이에요' : '다시 확인하기'}</button>
-      <Link className="line-link" to="/studio/frames">프레임으로 돌아가기</Link>
+      <Link className="line-link" to="/studio/frames"><Icon name="back" />프레임으로 돌아가기</Link>
     </Booth>
   }
   return <Booth title="결제 확인 중" say="거의 다 됐어요" image={dog}>
