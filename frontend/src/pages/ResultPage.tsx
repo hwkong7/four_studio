@@ -23,7 +23,6 @@ export function ResultPage() {
   const [snipping, setSnipping] = useState(false)
   const [cut, setCut] = useState(1)
   const [cutBlob, setCutBlob] = useState<Blob>()
-  const [savedName, setSavedName] = useState('')
   const [error, setError] = useState('')
   const keeping = useIsMutating({ mutationKey: keepKey }) > 0
   const upload = useMutation({
@@ -115,8 +114,9 @@ export function ResultPage() {
         {snipping && <div className="snipped">{cutUrl && <img src={cutUrl} alt={`${cut + 1}번째 컷`} />}</div>}
         {error && <p className="notice" role="alert">{error}</p>}
         <div className="print-buttons">
-          <a className="button primary" href={url} download={fileName} aria-disabled={!url}
-            onClick={() => setSavedName(fileName)}>{savedName === fileName ? '저장했어요' : snipping ? '이 컷 저장하기' : '저장하기'}</a>
+          <a className="button primary" href={url} download={fileName} aria-disabled={!url}>
+            {snipping ? '이 컷 PNG 다운로드' : 'PNG 다운로드'}
+          </a>
           {shareData && <button type="button" className="button" onClick={() => void share()}>공유하기</button>}
           <button type="button" className="button" disabled={!url} onClick={() => window.print()}>프린트하기</button>
           <button type="button" className="button" onClick={() => setSnipping(!snipping)}>
@@ -125,11 +125,11 @@ export function ResultPage() {
             </svg>}
             {snipping ? '네 컷 다 보기' : '한 컷 오리기'}
           </button>
-          <button type="button" className="button" disabled={!blob} onClick={() => void keep()}>앨범에 넣기</button>
+          <button type="button" className="button" disabled={!blob} onClick={() => void keep()}>이 기기 앨범에 넣기</button>
         </div>
         {!snipping && (result.photoId
           ? <p className="notice info" role="status">나의 네컷에 보관했어요. <Link className="line-link" to={'/mypage/photos/' + result.photoId}>보러 가기</Link></p>
-          : <button type="button" className="button" disabled={keeping} onClick={keepInAccount}>{keeping ? '보관하는 중이에요' : '나의 네컷에 보관하기'}</button>)}
+          : <button type="button" className="button" disabled={keeping} onClick={keepInAccount}>{keeping ? '보관하는 중이에요' : loggedIn ? '계정에 보관하기' : '로그인하고 계정에 보관하기'}</button>)}
         {!snipping && upload.isError && <p className="notice" role="alert">{errorMessage(upload.error, '보관하지 못했어요. 사진은 그대로 있으니 다시 시도해주세요.')}</p>}
         <p className="small">휴대폰에서 저장이 안 되면 사진을 길게 눌러 저장하세요.</p>
         <div className="print-links">
