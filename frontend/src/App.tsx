@@ -1,3 +1,5 @@
+import { askConfirm } from './store/confirm'
+import { Icon } from './components/Icon'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router'
@@ -58,9 +60,10 @@ export default function App() {
       <header className="site-header">
         {atDoor ? <span /> : <Link to="/" className="brand">네컷공방</Link>}
         <nav className="site-nav" aria-label="내 메뉴">
+          {loggedIn && name && <span className="nav-name">{name}님</span>}
           {loggedIn
-            ? <button type="button" className="line-link" onClick={() => void logout()}>로그아웃</button>
-            : <Link to="/login" state={authPaths.includes(pathname) ? state : { from: pathname }} className="line-link">로그인</Link>}
+            ? <button type="button" className="line-link" onClick={() => void askConfirm({ title: '로그아웃할까요?', message: '이 기기에서 로그아웃해요. 보관한 네컷과 포토북은 계정에 그대로 남아요.', ok: '로그아웃' }).then((ok) => { if (ok) void logout() })}><Icon name="logout" />로그아웃</button>
+            : <Link to="/login" state={authPaths.includes(pathname) ? state : { from: pathname }} className="line-link"><Icon name="login" />로그인</Link>}
           {loggedIn
             ? <Link to="/mypage" className="line-link">나의 네컷</Link>
             : <Link to="/album" className="line-link">내 앨범</Link>}
