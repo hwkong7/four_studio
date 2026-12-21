@@ -113,5 +113,5 @@ four_studio
 
 ## 로컬 실행
 
-아래 환경변수를 넣고 `gradlew.bat bootRun`을 실행한다. API 문서는 `http://localhost:8080/scalar`에서 본다.
+Supabase 접속 정보를 환경변수로 넣고 `gradlew.bat bootRun`을 실행한다. 프론트엔드는 [frontend/README.md](frontend/README.md)를 따른다. API 문서는 `http://localhost:8080/scalar`에서 본다.
 테스트는 `SPRING_PROFILES_ACTIVE=h2`로 `gradlew.bat test`를 실행한다.
