@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react'
 import type { Frame } from '../types/catalog'
 
 export const defaultFrameName = 'Blue Hour'
-const defaultColor = '#8EA6BE'
 const darkInk = '#221C26'
 const white = '#FFFFFF'
 
@@ -20,8 +19,17 @@ function isDark(color: string) {
   return ((value >> 16) * 299 + ((value >> 8) & 255) * 587 + (value & 255) * 114) / 1000 < 100
 }
 
+// 아직 프레임을 고르지 않았으면 홈의 사진 기계와 같은 타일 벽과 빨간 기계 색을 쓴다.
+const lobby = { wall: '#FBEEE6', frame: '#C3222C' }
+
 export function frameTheme(frame?: Frame) {
-  const color = (frame?.backgroundColor ?? defaultColor).toUpperCase()
+  if (!frame) return {
+    wall: lobby.wall,
+    style: {
+      '--frame': lobby.frame, '--wall': lobby.wall, '--on-wall': darkInk, '--primary': darkInk, '--on-primary': white,
+    } as CSSProperties,
+  }
+  const color = frame.backgroundColor.toUpperCase()
   const wall = walls[color] ?? color
   const dark = isDark(wall)
   return {

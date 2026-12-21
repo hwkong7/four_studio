@@ -44,7 +44,7 @@ export default function App() {
   const loggedIn = useAuthStore((state) => !!state.tokens)
   const frames = useQuery(framesQuery)
   const frameId = useStudioStore((state) => state.frameId)
-  const { wall, style } = frameTheme(currentFrame(frames.data ?? [], frameId))
+  const { wall, style } = frameTheme(frameId ? currentFrame(frames.data ?? [], frameId) : undefined)
   const atDoor = pathname === '/'
 
   useEffect(() => {
