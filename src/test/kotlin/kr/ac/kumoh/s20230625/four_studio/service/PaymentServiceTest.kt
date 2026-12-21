@@ -58,7 +58,7 @@ class PaymentServiceTest {
         jdbc.update("INSERT INTO collections (id) VALUES (?)", collection.id)
         collections.save(collection)
         // PostgreSQL의 부분 인덱스와 RLS는 H2에서 실행하지 않는다.
-        Files.readString(Path.of("sql/step-8-test-payments.sql")).split(';')
+        Files.readString(Path.of("src/test/resources/payment-tables.sql")).split(';')
             .map(String::trim)
             .filter { it.startsWith("CREATE TABLE") }
             .forEach { jdbc.execute(it.replace("TIMESTAMPTZ", "TIMESTAMP WITH TIME ZONE").replace("gen_random_uuid()", "random_uuid()")) }

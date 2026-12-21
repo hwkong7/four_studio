@@ -33,4 +33,4 @@
 2. Vercel에서 저장소를 가져와 Root Directory를 `frontend`로 정하고 `VITE_API_BASE_URL`을 넣는다.
 3. Render의 `FOUR_STUDIO_CORS_ALLOWED_ORIGINS`를 실제 Vercel 주소로 바꾼다.
 4. Supabase의 Authentication → URL Configuration → Site URL을 Vercel 주소로 바꾸고, Redirect URLs에 `Vercel 주소/login`을 넣는다.
-5. 테스트 결제를 열려면 `sql/step-8-test-payments.sql`을 한 번 실행한 뒤 위의 결제 환경변수를 넣는다.
+5. 테스트 결제를 열려면 위의 결제 환경변수를 넣는다. 결제 표는 Supabase에 이미 만들어 두었다.
