@@ -420,3 +420,6 @@ button:disabled { cursor: not-allowed; }
   .paper { display: block; width: 55mm; print-color-adjust: exact; }
   .paper-cut { width: 100mm; }
 }
+.confirm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.confirm-buttons .button:not(.primary) { background: #efedf0; color: var(--ink); }
+.confirm-buttons .danger { background: var(--red); color: #fff; }

@@ -1,3 +1,4 @@
+import { askConfirm } from '../store/confirm'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -36,7 +37,7 @@ export function AlbumPage() {
   }
 
   async function remove() {
-    if (!opened || !window.confirm('이 사진을 앨범에서 지울까요? 되돌릴 수 없어요.')) return
+    if (!opened || !await askConfirm({ title: '이 사진을 지울까요?', message: '이 기기 앨범에서 지우면 되돌릴 수 없어요.', ok: '지우기', danger: true })) return
     try {
       await removeFromAlbum(opened.id)
       dialog.current?.close()

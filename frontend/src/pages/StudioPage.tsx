@@ -30,9 +30,9 @@ export function StudioPage() {
     setProblem(reason)
   }
 
-  function openCamera() {
+  async function openCamera() {
     if (full) {
-      if (!confirmReset()) return
+      if (!await confirmReset()) return
       reset()
     }
     setProblem(undefined)
@@ -69,7 +69,7 @@ export function StudioPage() {
             ? <button type="button" className="shutter" disabled={!camera.stream || uploading} onClick={() => setStep('shoot')}>
               <i aria-hidden="true" />{shots.length ? '이어서 찍기' : '찍기 시작'}
             </button>
-            : <button type="button" className="button primary" disabled={uploading} onClick={openCamera}>
+            : <button type="button" className="button primary" disabled={uploading} onClick={() => void openCamera()}>
               {full ? '여덟 컷 다시 찍기' : problem ? '카메라 다시 켜기' : '카메라 켜기'}
             </button>}
           <div className="camera-options">

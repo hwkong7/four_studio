@@ -4,6 +4,7 @@ import { Link, Route, Routes, useLocation } from 'react-router'
 import { logout } from './api/auth'
 import { framesQuery } from './api/catalog'
 import { RetryModal } from './components/Catalog'
+import { ConfirmModal } from './components/ConfirmModal'
 import { currentFrame } from './lib/catalog'
 import { frameTheme } from './lib/theme'
 import { LoginPage } from './pages/auth/LoginPage'
@@ -92,6 +93,7 @@ export default function App() {
         </Routes>
       </main>
       <RetryModal />
+      <ConfirmModal />
     </div>
   )
 }

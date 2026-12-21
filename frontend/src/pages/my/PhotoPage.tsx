@@ -1,3 +1,4 @@
+import { askConfirm } from '../../store/confirm'
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router'
 import { framesQuery } from '../../api/catalog'
@@ -66,7 +67,7 @@ export function PhotoPage() {
         })}
       </fieldset>
       <button type="button" className="line-link" disabled={remove.isPending}
-        onClick={() => { if (window.confirm('이 네컷을 지울까요? 모든 포토북에서도 빠지고 되돌릴 수 없어요.')) remove.mutate() }}>
+        onClick={() => void askConfirm({ title: '이 네컷을 지울까요?', message: '모든 포토북에서도 빠지고 되돌릴 수 없어요.', ok: '지우기', danger: true }).then((ok) => { if (ok) remove.mutate() })}>
         {remove.isPending ? '지우는 중이에요' : '네컷 지우기'}
       </button>
     </section>

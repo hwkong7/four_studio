@@ -25,8 +25,8 @@ export function PickPage() {
     togglePhoto(shot)
   }
 
-  function reshoot() {
-    if (!confirmReset()) return
+  async function reshoot() {
+    if (!await confirmReset()) return
     reset()
     void navigate('/studio')
   }
@@ -53,7 +53,7 @@ export function PickPage() {
                 <PhotoInput multiple disabled={uploading} onFiles={(files) => void upload(files)}>{uploading ? '불러오는 중' : '사진 더 올리기'}</PhotoInput>
                 <Link className="button" to="/studio">카메라로 더 찍기</Link>
               </>
-              : <button type="button" className="button" onClick={reshoot}>여덟 컷 다시 찍기</button>}
+              : <button type="button" className="button" onClick={() => void reshoot()}>여덟 컷 다시 찍기</button>}
           </div>
           <div className="pick-next">
             {message && <p className="notice" role="alert">{message}</p>}

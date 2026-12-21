@@ -1,3 +1,4 @@
+import { askConfirm } from '../../store/confirm'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { useState } from 'react'
@@ -98,7 +99,7 @@ export function BookPage() {
     <div className="print-links">
       <button type="button" className="line-link" onClick={() => setOpen('edit')}>이름 고치기</button>
       <button type="button" className="line-link" disabled={remove.isPending}
-        onClick={() => { if (window.confirm('이 포토북을 지울까요? 안에 든 네컷은 나의 네컷에 그대로 남아요.')) remove.mutate() }}>포토북 지우기</button>
+        onClick={() => void askConfirm({ title: '이 포토북을 지울까요?', message: '안에 든 네컷은 나의 네컷에 그대로 남아요.', ok: '지우기', danger: true }).then((ok) => { if (ok) remove.mutate() })}>포토북 지우기</button>
     </div>
     {open === 'edit' && <BookForm book={book} onClose={() => setOpen(null)} onSaved={() => setOpen(null)} />}
     {open === 'add' && <PhotoPicker detail={detail.data} onClose={() => setOpen(null)} />}

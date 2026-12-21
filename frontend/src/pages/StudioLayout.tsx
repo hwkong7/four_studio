@@ -1,3 +1,4 @@
+import { askConfirm } from '../store/confirm'
 import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { isLeaving } from '../lib/studio/draft'
@@ -31,5 +32,5 @@ export function MissingWork({ message }: { message: string }) {
 }
 
 export function confirmReset() {
-  return window.confirm('지금 사진을 지우고 새로 찍을까요? 저장하지 않은 사진은 되돌릴 수 없어요.')
+  return askConfirm({ title: '새로 찍을까요?', message: '지금 사진을 지우고 처음부터 찍어요. 저장하지 않은 사진은 되돌릴 수 없어요.', ok: '새로 찍기', danger: true })
 }

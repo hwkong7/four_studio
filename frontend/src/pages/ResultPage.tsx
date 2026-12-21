@@ -1,3 +1,4 @@
+import { askConfirm } from '../store/confirm'
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -71,13 +72,13 @@ export function ResultPage() {
     }
   }
 
-  function keepInAccount() {
+  async function keepInAccount() {
     if (!result) return
     if (!loggedIn) {
       void navigate('/login', { state: { from: '/studio/result', notice: '로그인하면 이 네컷을 계정에 보관할 수 있어요.' } })
       return
     }
-    if (window.confirm('완성된 네컷을 내 계정에 보관할까요? 찍은 원본 사진은 보내지 않아요.')) upload.mutate(result)
+    if (await askConfirm({ title: '내 계정에 보관할까요?', message: '완성된 네컷만 보관하고, 찍은 원본 사진은 보내지 않아요.', ok: '보관하기' })) upload.mutate(result)
   }
 
   async function keep() {
@@ -91,8 +92,8 @@ export function ResultPage() {
     }
   }
 
-  function restart() {
-    if (!confirmReset()) return
+  async function restart() {
+    if (!await confirmReset()) return
     reset()
     void navigate('/studio')
   }
@@ -129,11 +130,11 @@ export function ResultPage() {
         </div>
         {!snipping && (result.photoId
           ? <p className="notice info" role="status">나의 네컷에 보관했어요. <Link className="line-link" to={'/mypage/photos/' + result.photoId}>보러 가기</Link></p>
-          : <button type="button" className="button" disabled={keeping} onClick={keepInAccount}>{keeping ? '보관하는 중이에요' : loggedIn ? '계정에 보관하기' : '로그인하고 계정에 보관하기'}</button>)}
+          : <button type="button" className="button" disabled={keeping} onClick={() => void keepInAccount()}>{keeping ? '보관하는 중이에요' : loggedIn ? '계정에 보관하기' : '로그인하고 계정에 보관하기'}</button>)}
         {!snipping && upload.isError && <p className="notice" role="alert">{errorMessage(upload.error, '보관하지 못했어요. 사진은 그대로 있으니 다시 시도해주세요.')}</p>}
         <p className="small">휴대폰에서 저장이 안 되면 사진을 길게 눌러 저장하세요.</p>
         <div className="print-links">
-          <button type="button" className="line-link" onClick={restart}>한 번 더 찍기</button>
+          <button type="button" className="line-link" onClick={() => void restart()}>한 번 더 찍기</button>
           <Link className="line-link" to="/studio/frames">프레임 바꾸기</Link>
         </div>
       </section>
