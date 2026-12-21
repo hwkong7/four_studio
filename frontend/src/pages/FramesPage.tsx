@@ -9,9 +9,8 @@ import { entitlementsQuery } from '../api/payments'
 import dog from '../assets/dog.svg'
 import { Booth } from '../components/Booth'
 import { LoadingState } from '../components/Catalog'
-import { SeasonNotice } from '../components/SeasonNotice'
 import { StripCanvas } from '../components/Strip'
-import { collectionName, currentFrame, frameAvailable, framesIn, priceLabel, sortCollections } from '../lib/catalog'
+import { availabilityLabel, collectionName, currentFrame, frameAvailable, framesIn, priceLabel, sortCollections } from '../lib/catalog'
 import { problemOf } from '../lib/problem'
 import { renderPlainPng } from '../lib/studio/composition'
 import { resultFileName, usePrint } from '../lib/studio/usePrint'
@@ -37,7 +36,6 @@ export function FramesPage() {
     // 이미 결제한 컬렉션이면 다시 불러와 바로 쓸 수 있게 한다.
     onError: () => queryClient.invalidateQueries({ queryKey: entitlementsQuery.queryKey }),
   })
-  const [notice, setNotice] = useState(false)
   const [plain, setPlain] = useState<'saved' | 'failed'>()
 
   async function savePlain() {
@@ -94,6 +92,12 @@ export function FramesPage() {
               onClick={() => item.id !== collection.id && selectFrame(first.id)}>{collectionName(item)}</button>
           })}
         </div>
+        {paid && <aside className="season-board" aria-label="시즌 프레임 안내">
+          <strong>{collectionName(collection)} 한정 프레임</strong>
+          <span>{availabilityLabel(collection)}</span>
+          <span className="season-price">{rack.length}종 모두 {priceLabel(collection.price)}</span>
+          <small>{!paymentsOpen ? '결제는 준비 중이에요. 미리보기는 마음껏 해보세요.' : locked ? '한 번 결제하면 모두 쓸 수 있어요. 테스트 결제라 돈은 나가지 않아요.' : '결제했어요. 모두 쓸 수 있어요.'}</small>
+        </aside>}
         <ul className="rack" style={{ '--count': rack.length } as CSSProperties}>
           {rack.map((item) => <li key={item.id}>
             <button type="button" aria-label={item.name + ' 선택'} aria-pressed={item.id === frame.id} disabled={printing} onClick={() => selectFrame(item.id)}>
@@ -109,7 +113,6 @@ export function FramesPage() {
           <p aria-live="polite">
             <span className="picker-description">{frame.description}</span>
           </p>
-          {paid && <button type="button" className="line-link picker-notice" onClick={() => setNotice(true)}>가격·기간 안내</button>}
           <Link className="line-link picker-back" to="/studio/edit">사진 다시 다듬기</Link>
           {locked && available && paymentsOpen
             ? <button type="button" className="button primary" disabled={checking || entitlements.isError || payment.isPending} onClick={() => buy(collection.id)}>
@@ -120,7 +123,6 @@ export function FramesPage() {
             </button>}
         </div>
       </section>
-      {notice && <SeasonNotice collection={collection} onClose={() => setNotice(false)} />}
     </div>
   )
 }
