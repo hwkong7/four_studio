@@ -46,7 +46,7 @@ async function run(action: (store: IDBObjectStore) => IDBRequest | void) {
 
 function toBlob(image: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) => {
-    image.toBlob((blob) => blob ? resolve(blob) : reject(new Error('사진을 잠시 보관하지 못했어요.')), 'image/jpeg', 0.95)
+    image.toBlob((blob) => blob ? resolve(blob) : reject(new Error('사진을 잠시 보관하지 못했어요.')), 'image/png')
   })
 }
 
