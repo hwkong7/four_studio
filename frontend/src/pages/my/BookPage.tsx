@@ -95,7 +95,14 @@ export function BookPage() {
       <button type="button" className="button primary" onClick={() => setOpen('add')}><Icon name="plus" />네컷 넣기</button>
     </div>
     {error && <p className="notice" role="alert">{errorMessage(error, '요청을 처리하지 못했어요. 다시 시도해주세요.')}</p>}
-    {items.length === 0 && <p className="album-empty">아직 비어 있어요. ‘네컷 넣기’로 채워보세요.</p>}
+    {items.length === 0 && <div className="book-empty">
+      <PhotoLines items={['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ id }))}>
+        {(slot, style) => <button type="button" className="hanging empty-slot" style={style} aria-label="네컷 넣기" onClick={() => setOpen('add')}>
+          {slot.id === 'a' ? <><Icon name="plus" /><span>네컷 넣기</span></> : null}
+        </button>}
+      </PhotoLines>
+      <p>빈 줄에 네컷을 걸어 한 권을 채워보세요. 맨 앞 네컷이 표지가 돼요.</p>
+    </div>}
     <PhotoLines items={items.map(({ photoId }, index) => ({ id: photoId, order: index + 1 }))}>
       {(photo, style) => <>
         <Link className="hanging" style={style} to={'/mypage/photos/' + photo.id} aria-label={`${photo.order}번째 네컷 크게 보기`}><MemberPhoto id={photo.id} /></Link>
