@@ -9,6 +9,7 @@ import kr.ac.kumoh.s20230625.four_studio.domain.Frame
 import java.time.OffsetDateTime
 import java.util.*
 
+// 프레임 생성 요청. @field 검증 어노테이션은 컨트롤러의 @Valid에서 검사된다.
 @Schema(description = "프레임 생성 요청")
 data class CreateFrameRequest(
     @field:Schema(description = "소속 컬렉션 ID")
@@ -40,6 +41,7 @@ data class CreateFrameRequest(
     @field:Schema(example = "1")
     val displayOrder: Int = 0
 ) {
+    // 요청을 엔티티로 바꾼다. ID와 생성 시각은 엔티티 기본값으로 정해진다.
     fun toEntity() = Frame(
         collectionId = collectionId,
         name = name,
@@ -51,6 +53,7 @@ data class CreateFrameRequest(
     )
 }
 
+// 프레임 수정 요청
 @Schema(description = "프레임 수정 요청")
 data class UpdateFrameRequest(
     val collectionId: UUID,
@@ -80,6 +83,7 @@ data class UpdateFrameRequest(
     val displayOrder: Int
 )
 
+// 프레임 응답
 @Schema(description = "프레임 응답")
 data class FrameResponse(
     val id: UUID,

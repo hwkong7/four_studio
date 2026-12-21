@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Profile
 import org.springframework.stereotype.Component
 import java.time.OffsetDateTime
 
+// 로컬 실행(memory, h2 프로필)용 기본 데이터. 컬렉션이 비어 있을 때만 넣는다.
+// 배포 환경(supabase)에서는 실행되지 않는다.
 @Component
 @Profile("memory", "h2")
 class DataInitializer(
@@ -21,7 +23,7 @@ class DataInitializer(
             return
         }
 
-        // 1. Basic Collection
+        // 1. 기본(Basic) 컬렉션: 무료
         val basic = collectionRepository.save(
             FrameCollection(
                 name = "Basic",
@@ -43,7 +45,7 @@ class DataInitializer(
             "우유빛이 감도는 사랑스러운 분홍색 프레임", "#F3D5DF", 4)
 
 
-        // 2. Mood Collection
+        // 2. 무드(Mood) 컬렉션: 무료
         val mood = collectionRepository.save(
             FrameCollection(
                 name = "Mood",
@@ -65,7 +67,7 @@ class DataInitializer(
             "레이스와 리본으로 꾸민 로맨틱한 프레임", "#EBC9D4", 4)
 
 
-        // 3. Pattern Collection
+        // 3. 패턴(Pattern) 컬렉션: 무료
         val pattern = collectionRepository.save(
             FrameCollection(
                 name = "Pattern",
@@ -87,7 +89,7 @@ class DataInitializer(
             "포근한 곰인형을 테마로 한 프레임", "#D7B99E", 4)
 
 
-        // 4. Christmas Collection
+        // 4. 크리스마스 컬렉션: 유료 시즌 컬렉션
         val christmas = collectionRepository.save(
             FrameCollection(
                 name = "Christmas",

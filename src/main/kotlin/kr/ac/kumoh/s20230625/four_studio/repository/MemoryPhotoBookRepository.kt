@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository
 import java.util.concurrent.ConcurrentHashMap
 import java.util.UUID
 
+// 메모리 구현 (memory 프로필). DB 없이 실행하거나 빠르게 시험할 때 쓴다.
 @Repository
 @Profile("memory")
 class MemoryPhotoBookRepository : PhotoBookRepository {

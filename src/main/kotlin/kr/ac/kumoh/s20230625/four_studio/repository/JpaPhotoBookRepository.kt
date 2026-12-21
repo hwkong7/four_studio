@@ -10,21 +10,25 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
+// 포토북 JPA 리포지토리
 interface SpringDataPhotoBookRepository : JpaRepository<PhotoBook, UUID> {
     fun findByIdAndUserId(id: UUID, userId: UUID): PhotoBook?
     fun findAllByUserIdOrderByCreatedAtDescIdAsc(userId: UUID): List<PhotoBook>
 
+    // 포토북 ID와 소유자가 모두 맞을 때만 지운다.
     @Modifying
     @Query("delete from PhotoBook e where e.id = :id and e.userId = :userId")
     fun deleteOwned(id: UUID, userId: UUID): Int
 }
 
+// PhotoBookRepository의 JPA 구현
 @Repository
 @Profile("h2", "supabase")
 class JpaPhotoBookRepository(
     private val jpaRepository: SpringDataPhotoBookRepository,
     private val entityManager: EntityManager
 ) : PhotoBookRepository {
+    // 새 포토북은 persist, 기존 포토북은 소유자가 같을 때만 수정한다.
     @Transactional
     override fun save(book: PhotoBook): PhotoBook {
         val existing = jpaRepository.findById(book.id).orElse(null)

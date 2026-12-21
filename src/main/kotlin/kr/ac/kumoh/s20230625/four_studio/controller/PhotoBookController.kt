@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import java.util.UUID
 
+// 포토북(네컷을 묶어 두는 앨범)을 만들고 관리하는 API.
+// 포토북과 그 안의 항목은 모두 JWT의 사용자 ID로 소유자를 확인한 뒤에만 읽고 바꾼다.
 @RestController
 @RequestMapping("/api/v1/photo-books")
 @Tag(name = "PhotoBook", description = "포토북 관리 API")
@@ -32,6 +34,7 @@ import java.util.UUID
 class PhotoBookController(
     private val service: PhotoBookService
 ) {
+    // POST /api/v1/photo-books : 이름과 설명으로 새 포토북을 만든다.
     @PostMapping
     @Operation(summary = "포토북 생성")
     fun create(
@@ -40,6 +43,7 @@ class PhotoBookController(
     ): ResponseEntity<PhotoBookResponse> =
         ResponseEntity.status(HttpStatus.CREATED).body(service.create(jwt.requireUserId(), request))
 
+    // GET /api/v1/photo-books : 내 포토북 목록. 각 포토북의 사진 수와 표지(맨 앞 사진)를 함께 돌려준다.
     @GetMapping
     @Operation(summary = "나의 포토북 목록 조회")
     fun findAll(
@@ -47,6 +51,7 @@ class PhotoBookController(
     ): ResponseEntity<List<PhotoBookResponse>> =
         ResponseEntity.ok(service.findAll(jwt.requireUserId()))
 
+    // GET /api/v1/photo-books/{id} : 포토북 하나와 그 안의 사진 목록(순서대로)을 돌려준다.
     @GetMapping("/{id}")
     @Operation(summary = "포토북 상세 조회")
     fun findById(
@@ -55,6 +60,7 @@ class PhotoBookController(
     ): ResponseEntity<PhotoBookDetailResponse> =
         ResponseEntity.ok(service.findById(id, jwt.requireUserId()))
 
+    // PUT /api/v1/photo-books/{id} : 포토북 이름과 설명을 바꾼다.
     @PutMapping("/{id}")
     @Operation(summary = "포토북 수정")
     fun update(
@@ -64,6 +70,7 @@ class PhotoBookController(
     ): ResponseEntity<PhotoBookResponse> =
         ResponseEntity.ok(service.update(id, jwt.requireUserId(), request))
 
+    // DELETE /api/v1/photo-books/{id} : 포토북을 지운다. 안에 있던 사진은 나의 네컷에 그대로 남는다.
     @DeleteMapping("/{id}")
     @Operation(summary = "포토북 삭제")
     fun delete(
@@ -74,6 +81,7 @@ class PhotoBookController(
         return ResponseEntity.noContent().build()
     }
 
+    // POST /api/v1/photo-books/{id}/photos : 내 사진을 포토북 맨 뒤에 넣는다. 같은 사진은 한 번만 넣을 수 있다.
     @PostMapping("/{id}/photos")
     @Operation(summary = "포토북에 사진 추가")
     fun addPhoto(
@@ -83,6 +91,7 @@ class PhotoBookController(
     ): ResponseEntity<PhotoBookDetailResponse> =
         ResponseEntity.status(HttpStatus.CREATED).body(service.addPhoto(id, jwt.requireUserId(), request))
 
+    // DELETE /api/v1/photo-books/{id}/photos/{photoId} : 포토북에서 사진을 뺀다. 사진 자체는 지우지 않는다.
     @DeleteMapping("/{id}/photos/{photoId}")
     @Operation(summary = "포토북에서 사진 제거")
     fun removePhoto(
@@ -94,6 +103,8 @@ class PhotoBookController(
         return ResponseEntity.noContent().build()
     }
 
+    // PUT /api/v1/photo-books/{id}/photos/order : 포토북 사진 순서를 바꾼다.
+    // 맨 앞 사진이 표지가 되므로, 프론트엔드의 '표지로' 버튼도 이 API를 쓴다.
     @PutMapping("/{id}/photos/order")
     @Operation(summary = "포토북 사진 순서 변경")
     fun updateOrder(

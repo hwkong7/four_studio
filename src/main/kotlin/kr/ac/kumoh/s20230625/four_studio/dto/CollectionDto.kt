@@ -8,6 +8,7 @@ import kr.ac.kumoh.s20230625.four_studio.domain.FrameCollection
 import java.time.OffsetDateTime
 import java.util.*
 
+// 컬렉션 생성 요청
 @Schema(description = "컬렉션 생성 요청")
 data class CreateCollectionRequest(
     @field:NotBlank(message = "컬렉션 이름은 필수입니다.")
@@ -28,6 +29,7 @@ data class CreateCollectionRequest(
     val availableFrom: OffsetDateTime? = null,
     val availableUntil: OffsetDateTime? = null
 ) {
+    // 요청을 엔티티로 바꾼다.
     fun toEntity() = FrameCollection(
         name = name,
         description = description,
@@ -39,6 +41,7 @@ data class CreateCollectionRequest(
     )
 }
 
+// 컬렉션 수정 요청
 @Schema(description = "컬렉션 수정 요청")
 data class UpdateCollectionRequest(
     @field:NotBlank
@@ -60,6 +63,7 @@ data class UpdateCollectionRequest(
     val availableUntil: OffsetDateTime? = null
 )
 
+// 컬렉션 응답
 @Schema(description = "컬렉션 응답")
 data class CollectionResponse(
     val id: UUID,

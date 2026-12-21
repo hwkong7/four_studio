@@ -6,9 +6,11 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 import java.util.*
 
+// 프레임 JPA 리포지토리
 interface SpringDataFrameRepository :
     JpaRepository<Frame, UUID> {
 
+    // 표시 순서, 같으면 이름순
     fun findAllByOrderByDisplayOrderAscNameAsc(): List<Frame>
 
     fun findAllByCollectionIdOrderByDisplayOrderAsc(
@@ -16,6 +18,7 @@ interface SpringDataFrameRepository :
     ): List<Frame>
 }
 
+// FrameRepository의 JPA 구현 (h2, supabase 프로필)
 @Repository
 @Profile("h2", "supabase")
 class JpaFrameRepository(
@@ -38,6 +41,7 @@ class JpaFrameRepository(
             collectionId
         )
 
+    // 없는 ID면 false
     override fun deleteById(id: UUID): Boolean {
         if (!jpaRepository.existsById(id)) {
             return false

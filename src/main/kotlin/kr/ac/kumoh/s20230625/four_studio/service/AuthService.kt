@@ -19,11 +19,14 @@ import org.springframework.web.client.RestClientResponseException
 import java.net.http.HttpClient
 import java.time.Duration
 
+// Supabase Auth REST API를 대신 호출하는 서비스.
+// 프론트엔드는 Supabase에 직접 접속하지 않고 이 서버만 부르며, 공개 키(publishable key)만 사용한다.
 @Service
 class AuthService(
     @Value("\${four-studio.auth.url}") url: String,
     @Value("\${four-studio.auth.publishable-key}") publishableKey: String
 ) {
+    // 키가 비어 있으면(로컬 테스트 등) 로그인 기능을 쓰지 않고 '설정 필요'로 안내한다.
     private val configured = publishableKey.isNotBlank()
     private val authUrl = url.trimEnd('/') + "/auth/v1"
     private val client = RestClient.builder()
@@ -34,6 +37,7 @@ class AuthService(
         .defaultHeader("apikey", publishableKey)
         .build()
 
+    // 회원가입. 닉네임은 Supabase의 user_metadata에 저장되고, 이후 JWT에 함께 담겨 화면에 표시된다.
     fun signup(request: SignupRequest): SignupResponse {
         val email = validEmail(request.email)
         val nickname = request.nickname.trim()
@@ -54,6 +58,7 @@ class AuthService(
     // 가입하지 않은 이메일이어도 Supabase가 같은 응답을 주므로 가입 여부가 드러나지 않는다.
     fun sendPasswordEmail(email: String) = sendEmail("/recover", mapOf("email" to validEmail(email)))
 
+    // 새 비밀번호 저장. 재설정 메일 링크의 토큰으로 본인임을 확인한다.
     fun changePassword(accessToken: String, password: String) {
         requirePassword(password)
         request {
@@ -63,6 +68,7 @@ class AuthService(
         }
     }
 
+    // 이메일과 비밀번호로 로그인하고 토큰을 받는다.
     fun login(request: AuthRequest): SupabaseTokenResponse {
         val email = validEmail(request.email)
         require(request.password.isNotEmpty()) { "비밀번호를 입력해 주세요." }
@@ -78,16 +84,19 @@ class AuthService(
         return GoogleLoginResponse("$authUrl/authorize?provider=google")
     }
 
+    // 구글 로그인 완료. 일회용 코드와, 브라우저가 처음에 만든 code_verifier를 함께 보내야 토큰을 받을 수 있다(PKCE).
     fun googleLogin(request: GoogleLoginRequest): SupabaseTokenResponse {
         require(request.code.isNotBlank() && request.codeVerifier.isNotBlank()) { "구글 로그인 정보가 필요합니다." }
         return requestToken("pkce", mapOf("auth_code" to request.code, "code_verifier" to request.codeVerifier))
     }
 
+    // refresh 토큰으로 새 access 토큰을 받는다.
     fun refresh(refreshToken: String): SupabaseTokenResponse {
         require(refreshToken.isNotBlank()) { "갱신 토큰이 필요합니다." }
         return requestToken("refresh_token", mapOf("refresh_token" to refreshToken))
     }
 
+    // 이 기기의 세션만 끝낸다(scope=local). 다른 기기의 로그인은 유지된다.
     fun logout(accessToken: String) {
         try {
             request {
@@ -100,24 +109,29 @@ class AuthService(
         }
     }
 
+    // 토큰 발급 공통 처리(password, pkce, refresh_token)
     private fun requestToken(grantType: String, body: Map<String, String>): SupabaseTokenResponse = request {
         client.post().uri("/token?grant_type={type}", grantType).contentType(MediaType.APPLICATION_JSON)
             .body(body).retrieve().body(SupabaseTokenResponse::class.java)
     }
 
+    // 메일 발송 공통 처리(가입 확인, 비밀번호 재설정)
     private fun sendEmail(path: String, body: Map<String, String>) {
         request {
             client.post().uri(path).contentType(MediaType.APPLICATION_JSON).body(body).retrieve().toBodilessEntity()
         }
     }
 
+    // 비밀번호는 8자 이상
     private fun requirePassword(password: String) =
         require(password.length >= MIN_PASSWORD_LENGTH) { "비밀번호는 ${MIN_PASSWORD_LENGTH}자 이상이어야 합니다." }
 
+    // 앞뒤 공백을 지우고 이메일 형식인지 확인한다.
     private fun validEmail(value: String): String = value.trim().also {
         require(EMAIL.matches(it)) { "이메일 형식이 올바르지 않습니다." }
     }
 
+    // Supabase 요청 공통 처리: 설정 확인, 오류 변환, 연결 실패 처리
     private fun <T : Any> request(action: () -> T?): T {
         if (!configured) {
             throw AuthException(HttpStatus.SERVICE_UNAVAILABLE, "로그인 서버 설정이 필요합니다.")
@@ -161,15 +175,19 @@ class AuthService(
         }
     }
 
+    // Supabase에 연결할 수 없을 때 돌려주는 공통 오류
     private fun unavailable() =
         AuthException(HttpStatus.BAD_GATEWAY, "로그인 서버에 연결할 수 없습니다. 잠시 뒤 다시 시도해 주세요.")
 
+    // 가입 응답. 이메일 확인이 켜져 있으면 access_token이 비어 온다.
     @JsonIgnoreProperties(ignoreUnknown = true)
     private data class SupabaseSignupResponse(@param:JsonProperty("access_token") val accessToken: String?)
 
+    // Supabase Auth 설정. 구글 로그인이 켜져 있는지 확인할 때 쓴다.
     @JsonIgnoreProperties(ignoreUnknown = true)
     private data class SupabaseSettings(@param:JsonProperty("external") val external: Map<String, Boolean>?)
 
+    // Supabase 오류 응답에서 error_code만 읽는다.
     @JsonIgnoreProperties(ignoreUnknown = true)
     private data class SupabaseError(@param:JsonProperty("error_code") val errorCode: String?)
 
