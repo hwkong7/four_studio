@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuthStore } from '../../store/auth'
 
+// 회원 전용 화면을 감싼다. 로그인하지 않았으면 안내 문구와 함께 로그인 화면으로 보낸다.
 export function MemberLayout() {
   const { pathname } = useLocation()
   const loggedIn = useAuthStore((state) => !!state.tokens)

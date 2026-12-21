@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { allowedImages } from '../lib/studio/gallery'
 
+// 갤러리에서 사진을 고르는 버튼 (숨긴 file input을 버튼 모양으로 감싼다)
 export function PhotoInput({ children, label, multiple = false, disabled, onFiles }: {
   children: ReactNode
   label?: string

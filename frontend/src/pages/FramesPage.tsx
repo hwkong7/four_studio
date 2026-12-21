@@ -20,6 +20,7 @@ import { useRetryStore } from '../store/retry'
 import { useStudioStore } from '../store/studio'
 import { MissingWork } from './StudioLayout'
 
+// 프레임 고르기: 컬렉션 탭, 프레임 목록, 시즌 컬렉션 결제
 export function FramesPage() {
   const collections = useQuery(collectionsQuery)
   const frames = useQuery(framesQuery)
@@ -38,6 +39,7 @@ export function FramesPage() {
   })
   const [plain, setPlain] = useState<'saved' | 'failed'>()
 
+  // 프레임을 불러오지 못했을 때 흰 종이로라도 저장할 수 있게 한다.
   async function savePlain() {
     try {
       const url = URL.createObjectURL(await renderPlainPng(photos, bw))
@@ -75,6 +77,7 @@ export function FramesPage() {
   const checking = locked && entitlements.isLoading
   const available = frameAvailable(collection)
 
+  // 결제 버튼. 로그인하지 않았으면 로그인 화면으로 보낸다.
   function buy(collectionId: string) {
     if (loggedIn) payment.mutate(collectionId)
     else void navigate('/login', { state: { from: '/studio/frames', notice: '결제한 프레임을 계정에 남기려면 로그인이 필요해요. 고른 사진은 그대로 있어요.' } })

@@ -7,6 +7,7 @@ import mail from '../../assets/mail.svg'
 import { Booth } from '../../components/Booth'
 import type { AuthState } from './LoginPage'
 
+// '메일을 보냈어요' 화면. 메일이 안 왔으면 다시 보낼 수 있다.
 export function MailPage() {
   const { from, email, kind } = (useLocation().state ?? {}) as AuthState & { kind?: MailKind }
   const resend = useMutation({ mutationFn: () => sendMail(kind!, email!) })

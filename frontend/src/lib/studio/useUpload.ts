@@ -4,6 +4,7 @@ import { SHOT_COUNT } from '../../types/studio'
 import type { StudioPhoto } from '../../types/studio'
 import { prepareGalleryPhoto } from './gallery'
 
+// 갤러리에서 고른 사진 여러 장을 불러와 촬영 사진 목록에 넣는다.
 export function useUpload(initialMessage = '') {
   const [uploading, setUploading] = useState(false)
   const [message, setMessage] = useState(initialMessage)

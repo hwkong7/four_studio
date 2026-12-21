@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+// 로그인·회원가입 화면의 사진 부스 틀 (왼쪽 창 + 오른쪽 입력 영역)
 export function Booth({ title, window, say, image, wide = false, children }: {
   title: string
   window?: ReactNode

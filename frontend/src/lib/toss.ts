@@ -24,6 +24,7 @@ declare global {
   }
 }
 
+// 토스 결제 SDK(v2) 스크립트를 필요할 때 한 번만 불러온다.
 function loadToss() {
   if (window.TossPayments) return Promise.resolve(window.TossPayments)
   return new Promise<NonNullable<Window['TossPayments']>>((resolve, reject) => {
@@ -39,6 +40,7 @@ function loadToss() {
   })
 }
 
+// 사용자가 결제창을 닫은 경우는 오류로 보여주지 않는다.
 const canceled = (error: unknown) => (error as { code?: string } | null)?.code === 'USER_CANCEL'
 
 // 결제창으로 넘어간다. 결과는 /payment 화면에서 서버가 확인한다.

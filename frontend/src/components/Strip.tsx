@@ -7,6 +7,7 @@ import type { CompositionPhoto } from '../types/studio'
 
 const previewScale = 6
 
+// 프레임 SVG를 불러와 캐시한다. 같은 프레임은 다시 내려받지 않는다.
 export function artworkQuery(frame: Frame) {
   return queryOptions({
     queryKey: ['studio', 'artwork', frame.imageUrl],
@@ -22,6 +23,7 @@ export const slotStyle = (index: number, margin = 0) => ({
   height: (slots[index].height + margin * 2) / frameHeight * 100 + '%',
 })
 
+// 프레임에 사진을 합성해 미리보기로 그린다.
 export function StripCanvas({ frame, photos, bw = false, scale = previewScale, label }: {
   frame: Frame
   photos: readonly (CompositionPhoto | null)[]
@@ -43,6 +45,7 @@ export function StripCanvas({ frame, photos, bw = false, scale = previewScale, l
 
 const noPhotos: null[] = [null, null, null, null]
 
+// 예시 사진을 넣은 프레임 미리보기 (프레임 고르기, 홈 포스터)
 export function SampleStrip({ frame, label }: { frame: Frame; label?: string }) {
   const { data } = useQuery(samplePhotosQuery)
   return <StripCanvas frame={frame} photos={data ?? noPhotos} label={label} />

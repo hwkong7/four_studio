@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRetryStore } from '../store/retry'
 import { Modal } from './Modal'
 
+// 불러오는 중 화면
 export function LoadingState({ label = '프레임을 불러오는 중이에요.' }: { label?: string }) {
   const [slow, setSlow] = useState(false)
   useEffect(() => {
@@ -15,6 +16,7 @@ export function LoadingState({ label = '프레임을 불러오는 중이에요.'
   </div>
 }
 
+// '다시 시도'를 눌렀을 때 진행 상태를 보여주는 창
 export function RetryModal() {
   const { state, action, retry, close } = useRetryStore()
   if (state === 'idle' || !action) return null
@@ -29,6 +31,7 @@ export function RetryModal() {
   </Modal>
 }
 
+// 불러오기 실패 화면. 원인(인터넷, 서버 준비 중 등)에 맞는 안내와 다시 시도 버튼
 export function ErrorState({ message, retry }: { message: string; retry: () => Promise<{ isError: boolean }> }) {
   const start = useRetryStore((state) => state.retry)
   return <div className="state-panel" role="alert">

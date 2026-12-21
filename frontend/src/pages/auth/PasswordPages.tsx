@@ -13,6 +13,7 @@ import { authLink } from '../../lib/authLink'
 import { useAuthStore } from '../../store/auth'
 import type { AuthState } from './LoginPage'
 
+// 비밀번호 찾기: 이메일로 재설정 링크 보내기
 export function ForgotPasswordPage() {
   const navigate = useNavigate()
   const { from, email: lastEmail = '' } = (useLocation().state ?? {}) as AuthState
@@ -41,6 +42,7 @@ export function ForgotPasswordPage() {
   </Booth>
 }
 
+// 새 비밀번호 정하기: 재설정 메일의 링크로만 들어올 수 있다.
 export function ResetPasswordPage() {
   const navigate = useNavigate()
   const token = authLink?.type === 'recovery' ? authLink.token : ''

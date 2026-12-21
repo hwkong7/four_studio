@@ -31,6 +31,7 @@ import { PhotosPage } from './pages/my/PhotosPage'
 import { useAuthStore, useDisplayName } from './store/auth'
 import { useStudioStore } from './store/studio'
 
+// 화면을 옮길 때마다 맨 위로 스크롤한다.
 function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -39,8 +40,11 @@ function ScrollToTop() {
   return null
 }
 
+// 로그인 관련 화면. 이 화면들끼리 오갈 때는 원래 돌아갈 화면(from)을 그대로 넘긴다.
 const authPaths = ['/login', '/signup', '/mail', '/forgot-password', '/reset-password']
 
+// 전체 틀: 상단 메뉴와 화면 경로(Routes)
+// 고른 프레임 색에 따라 배경(벽) 색이 바뀐다.
 export default function App() {
   const { pathname, state } = useLocation()
   const loggedIn = useAuthStore((state) => !!state.tokens)

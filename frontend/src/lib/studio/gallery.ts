@@ -1,11 +1,13 @@
 import { defaultTransform } from '../../types/studio'
 import type { StudioPhoto } from '../../types/studio'
 
+// 올릴 수 있는 사진 형식과 크기 제한
 export const allowedImages = 'image/jpeg,image/png,image/webp'
 const maxFileBytes = 15 * 1024 * 1024
 const maxPixels = 24_000_000
 const maxEdge = 1600
 
+// 확장자 대신 파일 앞부분(시그니처)을 읽어 진짜 JPEG/PNG/WebP인지 확인한다.
 async function isSupportedImage(file: File) {
   const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer())
   const matches = (offset: number, signature: number[]) =>
@@ -33,6 +35,7 @@ export function toStudioPhoto(source: CanvasImageSource, width: number, height: 
   return { id: crypto.randomUUID(), name, image: canvas, transform: defaultTransform }
 }
 
+// 갤러리에서 고른 파일을 검사하고 작업용 사진으로 바꾼다.
 export async function prepareGalleryPhoto(file: File): Promise<StudioPhoto> {
   if (file.size > maxFileBytes) throw new Error('사진 한 장은 15MB 이하로 골라주세요.')
   if (!(await isSupportedImage(file))) throw new Error('JPEG, PNG, WebP 사진을 골라주세요. HEIC는 변환한 뒤 사용할 수 있어요.')

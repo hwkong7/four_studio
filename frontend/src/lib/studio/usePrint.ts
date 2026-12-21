@@ -6,11 +6,13 @@ import { useStudioStore } from '../../store/studio'
 import type { Frame } from '../../types/catalog'
 import { renderPng } from './composition'
 
+// 저장 파일 이름: four-studio-날짜-무작위8자.png
 export function resultFileName() {
   const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format().replaceAll('-', '')
   return `four-studio-${date}-${crypto.randomUUID().slice(0, 8)}.png`
 }
 
+// '인쇄하기': 고른 프레임으로 PNG를 만들어 완성 화면으로 넘어간다.
 export function usePrint() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()

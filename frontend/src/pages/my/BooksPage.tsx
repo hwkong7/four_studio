@@ -11,6 +11,7 @@ import { EmptyAlbum } from '../../components/EmptyAlbum'
 import { MemberPhoto } from '../../components/MemberPhoto'
 import { dateLabel } from '../../lib/date'
 
+// 포토북 목록
 export function BooksPage() {
   const navigate = useNavigate()
   const books = useQuery(booksQuery)

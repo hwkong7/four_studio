@@ -1,3 +1,4 @@
+// '다시 시도' 버튼의 진행 상태 (시도 중 → 성공하면 닫힘, 실패하면 실패 안내)
 import { create } from 'zustand'
 
 const minWait = 800

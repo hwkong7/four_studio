@@ -20,11 +20,13 @@ export interface AuthState {
   notice?: string
 }
 
+// 메일 링크를 누르고 돌아왔을 때 보여줄 안내
 const linkNotices = {
   confirmed: '메일 확인이 끝났어요. 이제 로그인해주세요.',
   expired: '링크가 만료됐거나 이미 사용됐어요. 메일을 다시 받아주세요.',
 }
 
+// 로그인 화면 (이메일 로그인, 구글 로그인, 메일 링크로 돌아온 경우 처리)
 export function LoginPage() {
   const navigate = useNavigate()
   const { from = googlePending?.from ?? '/', email: lastEmail = '', notice } = (useLocation().state ?? {}) as AuthState
@@ -49,6 +51,7 @@ export function LoginPage() {
   const info = notice ?? (authLink?.type === 'expired' && googlePending ? '구글 로그인을 마치지 않았어요. 다시 하거나 이메일로 로그인해주세요.'
     : authLink?.type === 'confirmed' || authLink?.type === 'expired' ? linkNotices[authLink.type] : '')
 
+  // 로그인 버튼
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setTried(true)

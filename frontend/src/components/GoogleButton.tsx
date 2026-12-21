@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { errorMessage } from '../api/client'
 import { startGoogleLogin } from '../lib/google'
 
+// '구글로 계속하기' 버튼. 이동하는 동안 글자 대신 로딩 표시를 보여준다.
 export function GoogleButton({ from }: { from: string }) {
   const start = useMutation({ mutationFn: () => startGoogleLogin(from) })
   const busy = start.isPending || start.isSuccess

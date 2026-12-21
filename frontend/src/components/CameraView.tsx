@@ -6,6 +6,7 @@ const readyLimit = 12_000
 export const cameraStuck = { title: '카메라 화면이 나오지 않아요', help: '다른 카메라를 고르거나 다시 켜주세요' }
 
 // 미리보기의 잘리는 범위와 좌우 방향은 저장되는 사진과 같다.
+// 카메라 미리보기. 12초 안에 화면이 나오지 않으면 onStuck으로 알린다.
 export function CameraView({ camera, bw, video, onReady, onStuck, locked = false, children }: {
   camera: Camera
   bw: boolean

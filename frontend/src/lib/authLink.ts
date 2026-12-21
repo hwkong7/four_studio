@@ -1,6 +1,7 @@
 // Supabase 메일의 링크는 주소 뒤(#)에, 구글 로그인은 주소(?code=)에 결과를 붙여 이 사이트로 돌려보낸다.
 export type AuthLink = { type: 'recovery'; token: string } | { type: 'google'; code: string } | { type: 'confirmed' } | { type: 'expired' }
 
+// 페이지를 처음 열 때 한 번만 주소를 읽어, 메일 링크나 구글 로그인에서 돌아온 것인지 판단한다.
 function readAuthLink(): AuthLink | null {
   const params = new URLSearchParams(window.location.hash.slice(1))
   // 결제창도 실패 사유를 ?code=로 돌려주므로 구분한다.

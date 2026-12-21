@@ -14,6 +14,7 @@ import { PhotoLines } from '../../components/PhotoLines'
 import { dateLabel } from '../../lib/date'
 import type { PhotoBookDetail } from '../../types/photo'
 
+// 포토북에 넣을 사진 고르기 창. 이미 들어 있는 사진은 빼고 보여준다.
 function PhotoPicker({ detail, onClose }: { detail: PhotoBookDetail; onClose: () => void }) {
   const queryClient = useQueryClient()
   const photos = useQuery(photosQuery)
@@ -48,6 +49,7 @@ function PhotoPicker({ detail, onClose }: { detail: PhotoBookDetail; onClose: ()
   </Modal>
 }
 
+// 포토북 한 권: 사진 넣기·빼기, 표지 고르기, 이름 바꾸기, 삭제
 export function BookPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
@@ -55,6 +57,7 @@ export function BookPage() {
   const detail = useQuery(bookQuery(id))
   const [open, setOpen] = useState<'edit' | 'add' | null>(null)
 
+  // 포토북에서 사진 빼기
   const takeOut = useMutation({
     mutationFn: (photoId: string) => removeFromBook(id, photoId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: booksKey }),
@@ -64,6 +67,7 @@ export function BookPage() {
     mutationFn: (photoId: string) => orderBook(id, [photoId, ...(detail.data?.items ?? []).map((item) => item.photoId).filter((item) => item !== photoId)]),
     onSettled: () => queryClient.invalidateQueries({ queryKey: booksKey }),
   })
+  // 포토북 삭제
   const remove = useMutation({
     mutationFn: () => deleteBook(id),
     onSuccess: async () => {

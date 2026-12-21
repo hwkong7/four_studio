@@ -13,6 +13,7 @@ import { dateLabel } from '../lib/date'
 import { useAuthStore } from '../store/auth'
 import { useStudioStore } from '../store/studio'
 
+// 내 앨범: 로그인하지 않고 이 기기에 넣어 둔 네컷 목록
 export function AlbumPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()

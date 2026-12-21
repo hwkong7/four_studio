@@ -8,6 +8,7 @@ import { Booth } from '../components/Booth'
 import { draftRestored } from '../lib/studio/draft'
 import { useAuthStore } from '../store/auth'
 
+// 승인 확인 중(CONFIRMING)이면 3초마다 최대 10번 다시 확인한다.
 const checkAgain = 3000
 const checkLimit = 10
 

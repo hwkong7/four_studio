@@ -11,6 +11,7 @@ import { dateLabel } from '../../lib/date'
 import { useObjectUrl } from '../../lib/useObjectUrl'
 import { useStudioStore } from '../../store/studio'
 
+// 보관한 네컷 한 장: 저장, 포토북에 넣기·빼기, 삭제
 export function PhotoPage() {
   const { id = '' } = useParams()
   const navigate = useNavigate()

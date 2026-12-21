@@ -10,6 +10,7 @@ import { availabilityLabel, collectionName, framesIn, priceLabel } from '../lib/
 // 쇼윈도에 걸어 두는 네컷
 const shown = ['Cherry Pop', 'Film Archive', 'Gingham', 'Blue Hour']
 
+// 첫 화면: 사진 기계(포토박스)와 포스터, '촬영하기' 버튼
 export function HomePage() {
   const navigate = useNavigate()
   const { data: frames = [] } = useQuery(framesQuery)

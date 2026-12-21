@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react'
 
+// 이름표와 오류 문구가 붙은 입력칸
 export function Field({ label, error, ...input }: ComponentProps<'input'> & { label: string; error?: string | false }) {
   const errorId = input.name + '-error'
   return <div className="field">

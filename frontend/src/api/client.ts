@@ -1,8 +1,10 @@
+// Axios 공통 설정. 백엔드 주소는 VITE_API_BASE_URL 환경변수로 정한다.
 import axios from 'axios'
 import type { InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '../store/auth'
 import type { Tokens } from '../store/auth'
 
+// 개발 중에는 Vite 프록시를 거치도록 현재 주소를 쓴다.
 const localUrl = import.meta.env.DEV ? window.location.origin : 'http://localhost:8080'
 export const backendUrl = new URL(import.meta.env.VITE_API_BASE_URL || localUrl)
 const options = { baseURL: new URL('/api/v1/', backendUrl).href, timeout: 60_000 }
@@ -29,12 +31,14 @@ function refreshAccessToken() {
   return refreshing
 }
 
+// 회원 API 요청마다 access 토큰을 Authorization 헤더에 붙인다.
 memberApi.interceptors.request.use((config) => {
   const token = useAuthStore.getState().tokens?.access_token
   if (token) config.headers.Authorization = 'Bearer ' + token
   return config
 })
 
+// 401이 오면 토큰을 한 번 갱신하고 같은 요청을 다시 보낸다. 다시 401이면 로그아웃한다.
 memberApi.interceptors.response.use(undefined, async (error: unknown) => {
   if (!axios.isAxiosError(error) || error.response?.status !== 401 || !error.config) throw error
   const config = error.config as InternalAxiosRequestConfig & { retried?: boolean }
@@ -53,6 +57,7 @@ memberApi.interceptors.response.use(undefined, async (error: unknown) => {
   return memberApi(config)
 })
 
+// 서버 오류 응답의 message를 화면에 보여줄 문장으로 꺼낸다.
 export function errorMessage(error: unknown, fallback: string) {
   if (!axios.isAxiosError<{ message?: string }>(error)) return fallback
   if (!error.response) return '서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'

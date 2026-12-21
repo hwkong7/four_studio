@@ -11,6 +11,7 @@ import { MemberPhoto } from '../../components/MemberPhoto'
 import { PhotoLines } from '../../components/PhotoLines'
 import { dateLabel } from '../../lib/date'
 
+// 나의 네컷: 계정에 보관한 사진 목록
 export function PhotosPage() {
   const name = useDisplayName()
   const photos = useQuery(photosQuery)

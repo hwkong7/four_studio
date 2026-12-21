@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 
+// 휴대폰 폭이면 한 줄에 2장, 넓은 화면이면 6장을 건다.
 const phone = window.matchMedia('(max-width: 759px)')
 const subscribePhone = (notify: () => void) => {
   phone.addEventListener('change', notify)
   return () => phone.removeEventListener('change', notify)
 }
+// 사진마다 조금씩 다르게 기울여 빨랫줄에 건 느낌을 낸다.
 const tilts = [-2, 1.5, -1, 2, -1.5, 1]
 
 // 줄에 사진을 매단다. children은 한 장을 그리고, 매달 요소에 hanging 클래스와 style을 붙인다.

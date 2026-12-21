@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* 공통 색 변수. --frame, --wall 등은 고른 프레임에 따라 App에서 바꾼다. */
 :root {
   --ink: #221c26;
   --red: #d8505c;
@@ -328,6 +329,7 @@ button:disabled { cursor: not-allowed; }
 .photo-picker button { border-radius: 5px; }
 .photo-picker [aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--red); }
 
+/* 휴대폰 화면 (759px 이하): 가로로 놓인 배치를 세로로 쌓는다. */
 @media (max-width: 759px) {
   :root { --pad: 18px; }
   .shop { min-height: 0; padding: 12px 12px 0; }
@@ -432,8 +434,10 @@ button:disabled { cursor: not-allowed; }
   .album-line li:nth-child(n) { padding-top: 16px; }
 }
 
+/* 움직임 줄이기를 켠 사용자에게는 애니메이션을 끈다. */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* 인쇄할 때는 네컷만 종이에 나오게 한다. */
 @media print {
   @page { margin: 10mm; }
   *, *::before, *::after { transition: none !important; }
@@ -443,27 +447,34 @@ button:disabled { cursor: not-allowed; }
   .paper { display: block; width: 55mm; print-color-adjust: exact; }
   .paper-cut { width: 100mm; }
 }
+/* 확인 창 버튼 */
 .confirm-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .confirm-buttons .button:not(.primary) { background: #efedf0; color: var(--ink); }
 .confirm-buttons .danger { background: var(--red); color: #fff; }
+/* 버튼 아이콘과 로딩 표시 */
 .icon { flex: none; width: 1.15em; height: 1.15em; }
 .spinner { width: 22px; height: 22px; border: 3px solid color-mix(in srgb, currentColor 25%, transparent); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* 포토북 표지 고르기 */
 .book-item-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
 .cover-mark { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--red); font-size: 16px; font-weight: 800; }
+/* 상단 메뉴의 닉네임 (좁은 화면에서는 숨긴다) */
 .nav-name { display: inline-flex; align-items: center; min-height: 44px; max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 800; }
 @media (max-width: 600px) { .nav-name { display: none; } }
+/* 프레임 화면의 시즌 공지판 */
 .season-board { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; margin-bottom: 18px; padding: 14px 18px; border: 3px solid #1f4d3a; border-radius: 14px; background: #1f4d3a; color: #fff8e7; box-shadow: inset 0 0 0 3px #fff8e7; }
 .season-board strong { font-size: 18px; }
 .season-board > span:first-of-type { grid-column: 1; font-size: 14px; opacity: .85; }
 .season-price { grid-column: 2; grid-row: 1 / span 2; padding: 6px 12px; border-radius: 999px; background: var(--red); font-weight: 800; white-space: nowrap; }
 .season-board small { grid-column: 1 / -1; margin-top: 4px; font-size: 13px; opacity: .85; }
+/* 빈 포토북: 빨랫줄에 빈 칸을 걸어 둔다. */
 .book-empty { padding: 30px 0 10px; }
 .book-empty > p { margin-top: 26px; text-align: center; color: rgb(34 28 38 / .7); font-weight: 700; }
 .album-line .empty-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; aspect-ratio: 100 / 220; border: 3px dashed rgb(34 28 38 / .25); border-radius: 8px; background: rgb(255 255 255 / .45); color: var(--ink); font-size: 15px; font-weight: 800; }
 .album-line .empty-slot:hover { border-color: var(--ink); background: #fff; }
 .album-line .empty-slot .icon { width: 28px; height: 28px; }
 @media (max-width: 759px) { .book-empty .album-line:not(:first-child) { display: none; } }
+/* 홈 사진 기계: 비어 있음 표시와 촬영하기 버튼 */
 .vacant { position: absolute; top: 34px; left: 14px; }
 .side-bottom { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding-top: 16px; }
 .side-bottom .start-button { margin: auto 0; }
@@ -482,4 +493,5 @@ button:disabled { cursor: not-allowed; }
   .start-cap::after { inset: 9px; }
   .start-button b { font-size: 15px; }
 }
+/* 아주 좁은 휴대폰 (400px 이하) */
 @media (max-width: 400px) { .rack-name { font-size: 13px; overflow-wrap: anywhere; } }

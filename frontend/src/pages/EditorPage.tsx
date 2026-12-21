@@ -14,6 +14,7 @@ const keyStep = 0.1
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const arrows: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
+// 사진 다듬기: 칸마다 확대·이동, 순서 바꾸기
 export function EditorPage() {
   const { photos, bw, setTransform, swapPhotos } = useStudioStore()
   const [selected, setSelected] = useState(0)
@@ -27,6 +28,7 @@ export function EditorPage() {
   const placement = photoPlacement(photo, slots[selected])
   const changed = transform.x !== 0 || transform.y !== 0 || transform.zoom !== 1
 
+  // 확대·이동 값을 범위 안으로 맞춰 저장한다.
   function update(next: Partial<PhotoTransform>) {
     const merged = { ...transform, ...next }
     setTransform(selected, {
@@ -34,6 +36,7 @@ export function EditorPage() {
     })
   }
 
+  // 사진을 끌어서 위치를 옮긴다 (마우스, 터치 모두 Pointer 이벤트로 처리)
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (!event.isPrimary) return
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -54,6 +57,7 @@ export function EditorPage() {
     drag.current = null
   }
 
+  // 키보드 방향키로도 옮길 수 있다.
   function moveByKey(event: KeyboardEvent) {
     const arrow = arrows[event.key]
     if (!arrow) return
@@ -61,6 +65,7 @@ export function EditorPage() {
     update({ x: transform.x + arrow[0] * keyStep, y: transform.y + arrow[1] * keyStep })
   }
 
+  // 고른 칸과 다른 칸의 사진 자리를 바꾼다.
   function reorder(to: number) {
     swapPhotos(selected, to)
     setSelected(to)

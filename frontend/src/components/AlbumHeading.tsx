@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
 import { useAuthStore } from '../store/auth'
 
+// 앨범 화면 위쪽 제목과 설명
 export function AlbumHeading({ title, description, children }: { title: string; description: ReactNode; children?: ReactNode }) {
   const loggedIn = useAuthStore((state) => !!state.tokens)
   return <>

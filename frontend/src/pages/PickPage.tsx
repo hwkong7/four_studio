@@ -9,6 +9,7 @@ import { SHOT_COUNT } from '../types/studio'
 import type { StudioPhoto } from '../types/studio'
 import { confirmReset, MissingWork } from './StudioLayout'
 
+// 사진 고르기: 찍은 여덟 장 중 네 장을 고른다.
 export function PickPage() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -25,6 +26,7 @@ export function PickPage() {
     togglePhoto(shot)
   }
 
+  // 다시 찍기 (확인 후 지금까지 찍은 사진을 비운다)
   async function reshoot() {
     if (!await confirmReset()) return
     reset()

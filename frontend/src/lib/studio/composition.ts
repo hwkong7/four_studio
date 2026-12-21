@@ -1,3 +1,5 @@
+// 네컷 합성. 프레임 SVG와 사진 네 장을 Canvas에 겹쳐 그려 PNG를 만든다.
+// 프레임 좌표계는 가로 100 × 세로 220이고, 저장할 때는 10배(1000×2200px)로 그린다.
 import { imageUrl } from '../../api/catalog'
 import type { CompositionPhoto } from '../../types/studio'
 
@@ -15,15 +17,18 @@ interface Slot {
   radius: number
 }
 
+// 사진 칸 네 개의 위치 (프레임 SVG 안의 rect와 같은 값)
 export const slots: readonly Slot[] = [9, 55, 101, 147].map((y) => ({
   x: 10, y, width: 80, height: 40, radius: 1,
 }))
 
+// base: 사진 아래에 깔리는 배경, overlay: 사진 위에 올라가는 장식
 export interface FrameArtwork {
   base: HTMLImageElement
   overlay: HTMLImageElement
 }
 
+// SVG 요소가 사진 칸 rect인지 좌표로 확인한다.
 function isSlot(element: Element, slot: Slot) {
   return element.localName === 'rect' &&
     ['x', 'y', 'width', 'height'].every((key) => {
@@ -33,6 +38,7 @@ function isSlot(element: Element, slot: Slot) {
     Number(element.getAttribute('rx')) === slot.radius
 }
 
+// SVG 요소를 크게 키워 이미지로 디코딩한다.
 async function decodeSvg(svg: Element) {
   svg.setAttribute('width', String(frameWidth * pngScale))
   svg.setAttribute('height', String(frameHeight * pngScale))
@@ -47,6 +53,8 @@ async function decodeSvg(svg: Element) {
   }
 }
 
+// 프레임 SVG를 불러와 배경과 장식으로 나눈다.
+// 우리 서버의 /images/frames/ 아래 SVG만 받고, 크기·형식이 맞지 않으면 쓰지 않는다.
 export async function loadFrameArtwork(value: string | null, signal: AbortSignal): Promise<FrameArtwork> {
   const source = imageUrl(value)
   const frameDirectory = imageUrl('/images/frames/')
@@ -83,6 +91,7 @@ export async function loadFrameArtwork(value: string | null, signal: AbortSignal
   return { base: decodedBase, overlay: decodedOverlay }
 }
 
+// 사진을 칸에 꽉 차게(cover) 놓을 위치와 크기를 계산한다. zoom과 x, y(-1~1)로 확대·이동을 반영한다.
 export function photoPlacement(photo: CompositionPhoto, slot: Slot) {
   const scale = Math.max(slot.width / photo.image.width, slot.height / photo.image.height) * photo.transform.zoom
   const width = photo.image.width * scale
@@ -112,6 +121,7 @@ function drawPhoto(context: CanvasRenderingContext2D, photo: CompositionPhoto, s
   context.restore()
 }
 
+// 배경 → 사진 네 장 → 장식 순서로 그린다. 빈 칸은 회색으로 채운다.
 export function drawComposition(canvas: HTMLCanvasElement, artwork: FrameArtwork,
   photos: readonly (CompositionPhoto | null)[], bw = false, scale = pngScale) {
   if (canvas.width !== frameWidth * scale) canvas.width = frameWidth * scale
@@ -146,12 +156,14 @@ export function drawCut(canvas: HTMLCanvasElement, photo: CompositionPhoto, bw =
   drawPhoto(context, photo, slot, bw)
 }
 
+// Canvas를 PNG Blob으로 바꾼다.
 function toPng(canvas: HTMLCanvasElement) {
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('PNG를 만들지 못했어요.')), 'image/png')
   })
 }
 
+// 완성 PNG 만들기
 export async function renderPng(artwork: FrameArtwork, photos: readonly (CompositionPhoto | null)[], bw = false) {
   const canvas = document.createElement('canvas')
   drawComposition(canvas, artwork, photos, bw)

@@ -12,6 +12,7 @@ export function useSeasonCollection() {
   return data?.find((item) => item.price > 0 && item.availableUntil && frameAvailable(item))
 }
 
+// 시즌 컬렉션 안내 창
 export function SeasonNotice({ collection, onClose, onHideToday }: {
   collection: Collection
   onClose: () => void

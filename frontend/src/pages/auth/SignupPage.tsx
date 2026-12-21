@@ -12,6 +12,7 @@ import { SampleCuts } from '../../components/SampleCuts'
 import { useAuthStore } from '../../store/auth'
 import type { AuthState } from './LoginPage'
 
+// 회원가입 (닉네임, 이메일, 비밀번호)
 export function SignupPage() {
   const navigate = useNavigate()
   const { from = '/', email: lastEmail = '' } = (useLocation().state ?? {}) as AuthState
@@ -48,6 +49,7 @@ export function SignupPage() {
     },
   })
 
+  // 가입 버튼. 입력값을 먼저 확인하고 서버로 보낸다.
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setTried(true)

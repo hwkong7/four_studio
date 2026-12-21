@@ -16,6 +16,7 @@ import { confirmReset, MissingWork } from './StudioLayout'
 // 다른 화면에 다녀와도 같은 완성본을 두 번 보내지 않는다.
 const keepKey = ['keep-photo']
 
+// 완성 화면: 저장, 공유, 이 기기 앨범에 넣기, 나의 네컷에 보관하기, 한 컷 오리기
 export function ResultPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -64,6 +65,7 @@ export function ResultPage() {
 
   if (!result || !frame) return <MissingWork message="완성된 네컷이 없어요" />
 
+  // 휴대폰 공유 시트로 보내기. 사용자가 공유를 취소한 경우는 오류로 보지 않는다.
   async function share() {
     setError('')
     try {
@@ -75,6 +77,7 @@ export function ResultPage() {
     }
   }
 
+  // 로그인했으면 한 번 확인한 뒤 계정(나의 네컷)에 올리고, 아니면 로그인 화면으로 보낸다.
   async function keepInAccount() {
     if (!result) return
     if (!loggedIn) {
@@ -84,6 +87,7 @@ export function ResultPage() {
     if (await askConfirm({ title: '내 계정에 보관할까요?', message: '완성된 네컷만 보관하고, 찍은 원본 사진은 보내지 않아요.', ok: '보관하기' })) upload.mutate(result)
   }
 
+  // 이 기기 앨범에 넣기
   async function keep() {
     if (!blob) return
     setError('')
@@ -95,6 +99,7 @@ export function ResultPage() {
     }
   }
 
+  // 처음부터 다시 찍기
   async function restart() {
     if (!await confirmReset()) return
     reset()

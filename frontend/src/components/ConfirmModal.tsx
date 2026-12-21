@@ -1,6 +1,7 @@
 import { useConfirmStore } from '../store/confirm'
 import { Modal } from './Modal'
 
+// askConfirm()으로 띄우는 확인 창 (store/confirm.ts)
 export function ConfirmModal() {
   const { ask, close } = useConfirmStore()
   if (!ask) return null

@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 
+// 오류 화면에 보여줄 제목, 말풍선 문구, 도움말
 export interface Problem {
   title: string
   say: string

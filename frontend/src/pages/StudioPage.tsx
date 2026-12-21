@@ -12,8 +12,10 @@ import { useStudioStore } from '../store/studio'
 import { CUT_COUNT, SHOT_COUNT } from '../types/studio'
 import { confirmReset } from './StudioLayout'
 
+// 셔터 타이머(초)
 const timers = [3, 5, 10]
 
+// 촬영 준비: 카메라로 찍기 또는 갤러리에서 사진 올리기
 export function StudioPage() {
   const navigate = useNavigate()
   const { shots, bw, setBw, reset } = useStudioStore()
@@ -25,11 +27,13 @@ export function StudioPage() {
   const camera = useCamera(step !== 'ready', stop)
   const testing = step === 'test'
 
+  // 촬영을 멈추고 준비 화면으로 돌아온다. 이유가 있으면 안내를 띄운다.
   function stop(reason?: CameraProblem) {
     setStep('ready')
     setProblem(reason)
   }
 
+  // 카메라 켜기. 이미 찍은 사진이 있으면 버릴지 먼저 묻는다.
   async function openCamera() {
     if (full) {
       if (!await confirmReset()) return
@@ -39,6 +43,7 @@ export function StudioPage() {
     setStep('test')
   }
 
+  // 갤러리에서 고른 사진을 불러오고 고르기 화면으로 넘어간다.
   async function load(files: File[]) {
     const { count, notice } = await upload(files)
     if (count) void navigate('/studio/pick', { state: { notice } })

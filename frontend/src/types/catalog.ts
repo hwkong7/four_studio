@@ -1,3 +1,4 @@
+// 서버 API 응답과 같은 모양의 타입 (CollectionResponse)
 export interface Collection {
   id: string
   name: string
@@ -9,6 +10,7 @@ export interface Collection {
   availableUntil: string | null
 }
 
+// 서버 API 응답과 같은 모양의 타입 (FrameResponse)
 export interface Frame {
   id: string
   collectionId: string

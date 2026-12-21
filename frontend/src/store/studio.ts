@@ -1,3 +1,4 @@
+// 촬영부터 완성까지의 작업 상태(Zustand). 고른 프레임, 찍은 사진, 고른 네 장, 편집 값, 완성본을 담는다.
 import { create } from 'zustand'
 import type { Frame } from '../types/catalog'
 import { CUT_COUNT, SHOT_COUNT } from '../types/studio'
@@ -46,9 +47,11 @@ export const useStudioStore = create<StudioState>((set) => ({
     const index = chosen < 0 ? state.photos.indexOf(null) : chosen
     return index < 0 ? state : { photos: state.photos.with(index, chosen < 0 ? shot : null), result: null }
   }),
+  // 두 칸의 사진 자리를 바꾼다.
   swapPhotos: (from, to) => set((state) => ({
     photos: state.photos.with(from, state.photos[to]).with(to, state.photos[from]), result: null,
   })),
+  // 한 칸의 확대·이동 값을 바꾼다.
   setTransform: (index, transform) => set((state) => {
     const photo = state.photos[index]
     return photo ? { photos: state.photos.with(index, { ...photo, transform }), result: null } : state
@@ -58,5 +61,6 @@ export const useStudioStore = create<StudioState>((set) => ({
   // 보관한 사진이 지워지거나 로그아웃하면 다시 보관할 수 있게 한다.
   forgetPhoto: (photoId) => set(({ result }) => result?.photoId && (!photoId || result.photoId === photoId)
     ? { result: { ...result, photoId: undefined } } : {}),
+  // 처음부터 다시 찍기
   reset: () => set({ shots: [], photos: emptyPhotos(), result: null }),
 }))

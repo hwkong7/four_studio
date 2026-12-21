@@ -1,3 +1,4 @@
+// 로그인 상태(Zustand). 토큰이 있으면 로그인한 것으로 본다.
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
@@ -23,6 +24,7 @@ export const useAuthStore = create<AuthState>()(persist((set) => ({
 
 // 화면에 보여줄 이름. 토큰 안의 닉네임을 쓰고, 없으면 구글 이름이나 이메일 앞부분을 쓴다.
 export function useDisplayName() {
+  // JWT 가운데 부분(payload)을 base64url로 풀어 이름 정보를 읽는다. 서명 검증은 서버가 한다.
   const token = useAuthStore((state) => state.tokens?.access_token)
   if (!token) return ''
   try {

@@ -1,3 +1,4 @@
+// 확인 창 상태. askConfirm()을 부르면 창이 뜨고, 사용자가 고른 결과를 Promise로 돌려준다.
 import { create } from 'zustand'
 
 interface Ask { title: string; message: string; ok: string; danger?: boolean }
@@ -14,6 +15,7 @@ export const useConfirmStore = create<ConfirmState>((set, get) => ({
   ask: null,
   answer: null,
   open: (ask) => new Promise((resolve) => {
+    // 이미 열린 창이 있으면 '취소'로 닫고 새 창을 띄운다.
     get().answer?.(false)
     set({ ask, answer: resolve })
   }),

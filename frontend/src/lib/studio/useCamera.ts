@@ -1,10 +1,12 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
+// 카메라를 켜지 못했을 때 보여줄 안내
 export interface CameraProblem {
   title: string
   help: string
 }
 
+// 브라우저 오류 이름에 맞는 안내 문구를 고른다.
 function cameraProblem(error: unknown): CameraProblem {
   const name = error instanceof DOMException ? error.name : ''
   if (name === 'NotAllowedError') return { title: '카메라 권한이 꺼져 있어요', help: '주소창의 카메라 표시를 눌러 허용해주세요' }
@@ -19,11 +21,13 @@ const onPhone = window.matchMedia('(pointer: coarse)').matches
 // 컴퓨터에 연결된 휴대폰 카메라. 내장 카메라가 있으면 먼저 켜지 않는다.
 const phoneCamera = /phone|galaxy|android|pixel|windows virtual camera|연결된 카메라|휴대폰/i
 
+// 연결된 카메라 목록
 async function listCameras() {
   const devices = await navigator.mediaDevices.enumerateDevices().catch(() => [])
   return devices.filter(({ kind }) => kind === 'videoinput')
 }
 
+// 컴퓨터에서 처음 켤 카메라를 고른다. 저장해 둔 카메라가 있으면 그것을, 없으면 내장 카메라를 먼저 쓴다.
 function pickCamera(cameras: MediaDeviceInfo[], chosen: string | null) {
   if (onPhone) return
   const saved = cameras.find(({ deviceId }) => deviceId && deviceId === chosen)

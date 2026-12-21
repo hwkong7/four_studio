@@ -1,3 +1,4 @@
+// '이 기기 앨범': 로그인 없이 완성본을 이 브라우저(IndexedDB)에 보관한다. 서버로는 보내지 않는다.
 export interface AlbumItem {
   id: string
   blob: Blob
@@ -6,6 +7,7 @@ export interface AlbumItem {
 
 const storeName = 'photos'
 
+// 앨범 DB를 연다. 처음이면 photos 저장소를 만든다.
 function openAlbum() {
   return new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open('four-studio-album', 1)
@@ -15,6 +17,7 @@ function openAlbum() {
   })
 }
 
+// 트랜잭션 하나를 열어 작업을 실행하고, 끝나면 DB를 닫는다.
 async function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) => IDBRequest<T>) {
   const database = await openAlbum()
   try {
@@ -29,6 +32,7 @@ async function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) 
   }
 }
 
+// 앨범 사진 목록 (최근에 넣은 것부터)
 export async function listAlbum() {
   const items = await run<AlbumItem[]>('readonly', (store) => store.getAll())
   return items.sort((a, b) => b.createdAt - a.createdAt)
@@ -39,6 +43,7 @@ export function saveToAlbum(id: string, blob: Blob) {
   return run('readwrite', (store) => store.put({ id, blob, createdAt: Date.now() } satisfies AlbumItem))
 }
 
+// 앨범에서 지우기
 export function removeFromAlbum(id: string) {
   return run('readwrite', (store) => store.delete(id))
 }

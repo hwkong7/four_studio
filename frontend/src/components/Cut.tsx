@@ -4,6 +4,7 @@ import { drawCut } from '../lib/studio/composition'
 import type { CompositionPhoto, StudioPhoto } from '../types/studio'
 import { slotStyle } from './Strip'
 
+// 사진 한 컷을 칸 비율대로 그린다.
 export function CutCanvas({ photo, bw }: { photo: CompositionPhoto; bw: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useEffect(() => {

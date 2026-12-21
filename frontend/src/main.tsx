@@ -1,3 +1,4 @@
+// 프론트엔드 시작점. TanStack Query, React Router를 감싸고 App을 그린다.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
