@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { CutCanvas, PlainStrip } from '../components/Cut'
 import { slotStyle } from '../components/Strip'
 import { photoPlacement, slots } from '../lib/studio/composition'
@@ -19,6 +19,7 @@ export function EditorPage() {
   const { photos, bw, setTransform, swapPhotos } = useStudioStore()
   const [selected, setSelected] = useState(0)
   const drag = useRef<{ x: number; y: number; transform: PhotoTransform } | null>(null)
+  const navigate = useNavigate()
   const photo = photos[selected]
   const ready = photos.every(Boolean)
 
@@ -65,6 +66,12 @@ export function EditorPage() {
     update({ x: transform.x + arrow[0] * keyStep, y: transform.y + arrow[1] * keyStep })
   }
 
+  // 다듬기를 건너뛴다: 네 칸 모두 처음 배치로 두고 프레임 고르기로 넘어간다.
+  function skip() {
+    photos.forEach((_, index) => setTransform(index, defaultTransform))
+    void navigate('/studio/frames')
+  }
+
   // 고른 칸과 다른 칸의 사진 자리를 바꾼다.
   function reorder(to: number) {
     swapPhotos(selected, to)
@@ -81,8 +88,11 @@ export function EditorPage() {
       </PlainStrip>
       <section className="machine">
         <div className="editor-title">
-          <h1>{selected + 1}번째 사진 다듬기</h1>
-          <p>그대로도 괜찮으면 바로 다음으로 가세요.</p>
+          <div>
+            <h1>{selected + 1}번째 사진 다듬기</h1>
+            <p>다듬기 싫으면 건너뛰기를 눌러 그대로 넘어가요.</p>
+          </div>
+          <button type="button" className="key" onClick={skip}>다듬기 건너뛰기</button>
         </div>
         <div className="crop" role="group" tabIndex={0} aria-label="사진 위치. 끌거나 방향키로 옮겨요."
           onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onKeyDown={moveByKey}>
