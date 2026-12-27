@@ -219,6 +219,7 @@ button:disabled { cursor: not-allowed; }
 
 /* 사진 다듬기 */
 .editor .machine { max-width: 660px; }
+.editor-title { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .editor-title p { margin-top: 6px; }
 .crop { position: relative; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 14px; background: #e6e3df; cursor: grab; touch-action: none; user-select: none; }
 .crop:active { cursor: grabbing; }
