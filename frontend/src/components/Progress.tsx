@@ -5,6 +5,7 @@ const steps = [
   { path: '/studio/pick', label: '사진 고르기' },
   { path: '/studio/edit', label: '사진 다듬기' },
   { path: '/studio/frames', label: '프레임 고르기' },
+  { path: '/studio/decorate', label: '꾸미기' },
   { path: '/studio/result', label: '저장하기' },
 ]
 

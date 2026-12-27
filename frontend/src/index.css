@@ -172,7 +172,7 @@ button:disabled { cursor: not-allowed; }
 /* 진행 단계 */
 .wall:has(.shooting) .progress { display: none; }
 .progress { width: 100%; max-width: 860px; margin: 0 auto 22px; padding: 0 var(--pad); }
-.progress ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.progress ol { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .progress li { position: relative; font-size: 15px; font-weight: 700; }
 .progress li + li::before { position: absolute; top: 17px; right: calc(50% + 24px); left: calc(-50% + 24px); height: 4px; border-radius: 2px; background: currentColor; opacity: .3; content: ""; }
 .progress li:is(.done, [aria-current]) + li.done::before, .progress li.done + [aria-current]::before { opacity: 1; }
@@ -233,6 +233,26 @@ button:disabled { cursor: not-allowed; }
 .editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 2px solid #efedf0; }
 .editor-footer .button { min-width: 160px; }
 
+/* 스티커 꾸미기. 스티커 그림은 네컷 안에서 잘리고, 고른 스티커의 손잡이는 네컷 밖으로 나와도 보인다. */
+.decorate .machine { max-width: 560px; }
+.decorate-paper { position: relative; flex: none; width: 300px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.decorate .strip { width: 100%; }
+.strip img.sticker { position: absolute; height: auto; cursor: grab; touch-action: none; -webkit-user-drag: none; }
+.sticker-box { position: absolute; aspect-ratio: 1; border: 2px dashed var(--ink); border-radius: 6px; box-shadow: 0 0 0 1px #fff, inset 0 0 0 1px #fff; cursor: grab; touch-action: none; }
+.sticker-box:active, .strip img.sticker:active { cursor: grabbing; }
+.sticker-box:focus-visible { outline-offset: 4px; }
+.sticker-delete, .sticker-turn { position: absolute; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px rgb(20 14 24 / .3); translate: -50% -50%; }
+.sticker-delete { top: 0; left: 0; background: var(--ink); color: #fff; }
+.sticker-delete .icon { width: 16px; height: 16px; }
+.sticker-turn { top: 100%; left: 100%; background: var(--red); color: #fff; cursor: alias; }
+.sticker-turn svg { width: 17px; height: 17px; }
+.sticker-shelf { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.sticker-shelf button { display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: 4px; border-radius: 14px; background: #f4f1f6; transition: background-color .15s, transform .15s; }
+.sticker-shelf button:hover:not(:disabled) { background: #e9e3ee; transform: translateY(-2px); }
+.sticker-shelf button:disabled { opacity: .45; }
+.sticker-shelf img { display: block; width: 100%; pointer-events: none; }
+@media (pointer: coarse) { .sticker-delete, .sticker-turn { width: 36px; height: 36px; } }
+
 /* 사진 나옴, 한 컷 오리기 */
 .print { display: flex; flex: 1; align-items: center; justify-content: center; gap: 88px; width: 100%; max-width: 1080px; margin: 0 auto; padding: 4px var(--pad) 32px; }
 .printer { display: flex; flex: none; flex-direction: column; align-items: center; width: 390px; }
@@ -261,7 +281,7 @@ button:disabled { cursor: not-allowed; }
 .print-buttons .primary { grid-column: 1 / -1; min-height: 62px; font-size: 19px; }
 /* 공유를 지원하지 않는 브라우저에서는 버튼이 하나 줄어 마지막 버튼을 넓힌다. */
 .print-buttons > :last-child:nth-child(even) { grid-column: 1 / -1; }
-.print-links { display: flex; gap: 24px; }
+.print-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .paper { display: none; }
 
 /* 내 앨범 */
@@ -407,6 +427,9 @@ button:disabled { cursor: not-allowed; }
   .pick-more .button { min-height: 44px; aspect-ratio: auto; padding: 0; border: 0; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .editor { align-items: center; }
   .editor .strip { width: 120px; }
+  .decorate { align-items: center; }
+  .decorate-paper { width: 210px; }
+  .sticker-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .size b, .editor-order b { width: 100%; }
   .editor-order .line-link { margin-left: 0; }
   .key { flex: 1; }

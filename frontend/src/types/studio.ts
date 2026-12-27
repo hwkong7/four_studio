@@ -21,5 +21,15 @@ export interface StudioPhoto extends CompositionPhoto {
   name: string
 }
 
+// 네컷 위에 붙인 스티커. 가운데 위치(x, y)와 크기(size)는 프레임 좌표(가로 100 × 세로 220), rotation은 도 단위
+export interface Sticker {
+  id: string
+  kind: string
+  x: number
+  y: number
+  size: number
+  rotation: number
+}
+
 export const defaultTransform: PhotoTransform = { x: 0, y: 0, zoom: 1 }
 

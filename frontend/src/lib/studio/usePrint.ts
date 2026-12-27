@@ -30,9 +30,9 @@ export function usePrint() {
     setError('')
     try {
       const artwork = await queryClient.fetchQuery(artworkQuery(frame))
-      const { photos, bw, selectFrame, setResult } = useStudioStore.getState()
+      const { photos, bw, stickers, selectFrame, setResult } = useStudioStore.getState()
       if (!photos.every(Boolean)) throw new Error('사진 네 장이 필요해요.')
-      const blob = await renderPng(artwork, photos, bw)
+      const blob = await renderPng(artwork, photos, bw, stickers)
       if (!mounted.current) return
       selectFrame(frame.id)
       setResult({ frame, blob, fileName: resultFileName() })
