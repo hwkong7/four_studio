@@ -1,7 +1,8 @@
-// 네컷 합성. 프레임 SVG와 사진 네 장을 Canvas에 겹쳐 그려 PNG를 만든다.
+// 네컷 합성. 프레임 SVG와 사진 네 장, 스티커를 Canvas에 겹쳐 그려 PNG를 만든다.
 // 프레임 좌표계는 가로 100 × 세로 220이고, 저장할 때는 10배(1000×2200px)로 그린다.
 import { imageUrl } from '../../api/catalog'
-import type { CompositionPhoto } from '../../types/studio'
+import type { CompositionPhoto, Sticker } from '../../types/studio'
+import { drawStickers } from './stickers'
 
 export const frameWidth = 100
 export const frameHeight = 220
@@ -163,15 +164,18 @@ function toPng(canvas: HTMLCanvasElement) {
   })
 }
 
-// 완성 PNG 만들기
-export async function renderPng(artwork: FrameArtwork, photos: readonly (CompositionPhoto | null)[], bw = false) {
+// 완성 PNG 만들기. 스티커는 프레임 장식 위에 붙인다.
+export async function renderPng(artwork: FrameArtwork, photos: readonly (CompositionPhoto | null)[], bw = false,
+  stickers: readonly Sticker[] = []) {
   const canvas = document.createElement('canvas')
   drawComposition(canvas, artwork, photos, bw)
+  const context = canvas.getContext('2d')
+  if (context) await drawStickers(context, stickers, pngScale)
   return toPng(canvas)
 }
 
 // 프레임을 불러오지 못했을 때도 흰 종이에 담아 저장할 수 있게 한다.
-export async function renderPlainPng(photos: readonly (CompositionPhoto | null)[], bw = false) {
+export async function renderPlainPng(photos: readonly (CompositionPhoto | null)[], bw = false, stickers: readonly Sticker[] = []) {
   const canvas = document.createElement('canvas')
   canvas.width = frameWidth * pngScale
   canvas.height = frameHeight * pngScale
@@ -184,6 +188,7 @@ export async function renderPlainPng(photos: readonly (CompositionPhoto | null)[
     const photo = photos[index]
     if (photo) drawPhoto(context, photo, slot, bw)
   })
+  await drawStickers(context, stickers, pngScale)
   return toPng(canvas)
 }
 

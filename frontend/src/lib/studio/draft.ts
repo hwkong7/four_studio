@@ -3,7 +3,7 @@ import type { PhotoTransform, StudioPhoto } from '../../types/studio'
 
 // 구글 로그인과 결제는 다른 사이트에 다녀와야 해서, 그동안만 작업 중인 사진을 이 브라우저에 맡겨 둔다.
 type StudioSnapshot = ReturnType<typeof useStudioStore.getState>
-interface Draft extends Pick<StudioSnapshot, 'frameId' | 'bw' | 'result'> {
+interface Draft extends Pick<StudioSnapshot, 'frameId' | 'bw' | 'stickers' | 'result'> {
   shots: { id: string; name: string; transform: PhotoTransform; blob: Blob }[]
   chosen: ({ id: string; transform: PhotoTransform } | null)[]
 }
@@ -61,13 +61,13 @@ async function toCanvas(blob: Blob) {
 }
 
 export async function keepDraft() {
-  const { shots, photos, frameId, bw, result } = useStudioStore.getState()
+  const { shots, photos, frameId, bw, stickers, result } = useStudioStore.getState()
   if (!shots.length) {
     leaving = true
     return
   }
   const draft: Draft = {
-    frameId, bw, result,
+    frameId, bw, stickers, result,
     shots: await Promise.all(shots.map(async ({ id, name, transform, image }) => ({ id, name, transform, blob: await toBlob(image) }))),
     chosen: photos.map((photo) => photo && { id: photo.id, transform: photo.transform }),
   }
@@ -88,7 +88,7 @@ async function restoreDraft() {
     if (!draft || useStudioStore.getState().shots.length) return
     const shots: StudioPhoto[] = await Promise.all(draft.shots.map(async ({ blob, ...shot }) => ({ ...shot, image: await toCanvas(blob) })))
     useStudioStore.setState({
-      shots, frameId: draft.frameId, bw: draft.bw, result: draft.result,
+      shots, frameId: draft.frameId, bw: draft.bw, stickers: draft.stickers ?? [], result: draft.result,
       photos: draft.chosen.map((item) => {
         const shot = item && shots.find(({ id }) => id === item.id)
         return shot ? { ...shot, transform: item.transform } : null

@@ -144,6 +144,7 @@ export function ResultPage() {
         <p className="small">휴대폰에서 저장이 안 되면 사진을 길게 눌러 저장하세요.</p>
         <div className="print-links">
           <button type="button" className="line-link" onClick={() => void restart()}><Icon name="camera" />한 번 더 찍기</button>
+          <Link className="line-link" to="/studio/decorate"><Icon name="star" />스티커 다시 꾸미기</Link>
           <Link className="line-link" to="/studio/frames"><Icon name="frame" />프레임 바꾸기</Link>
         </div>
       </section>

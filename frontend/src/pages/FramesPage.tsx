@@ -13,19 +13,18 @@ import { StripCanvas } from '../components/Strip'
 import { availabilityLabel, collectionName, currentFrame, frameAvailable, framesIn, priceLabel, sortCollections } from '../lib/catalog'
 import { problemOf } from '../lib/problem'
 import { renderPlainPng } from '../lib/studio/composition'
-import { resultFileName, usePrint } from '../lib/studio/usePrint'
+import { resultFileName } from '../lib/studio/usePrint'
 import { pay, paymentsOpen } from '../lib/toss'
 import { useAuthStore } from '../store/auth'
 import { useRetryStore } from '../store/retry'
 import { useStudioStore } from '../store/studio'
 import { MissingWork } from './StudioLayout'
 
-// 프레임 고르기: 컬렉션 탭, 프레임 목록, 시즌 컬렉션 결제
+// 프레임 고르기: 컬렉션 탭, 프레임 목록, 시즌 컬렉션 결제. 고른 뒤에는 스티커 꾸미기로 넘어간다.
 export function FramesPage() {
   const collections = useQuery(collectionsQuery)
   const frames = useQuery(framesQuery)
-  const { frameId, photos, bw, selectFrame } = useStudioStore()
-  const { print, printing, error } = usePrint()
+  const { frameId, photos, bw, stickers, selectFrame } = useStudioStore()
   const retry = useRetryStore((state) => state.retry)
   const reload = () => Promise.all([collections, frames].filter(({ isError }) => isError).map(({ refetch }) => refetch()))
   const navigate = useNavigate()
@@ -42,7 +41,7 @@ export function FramesPage() {
   // 프레임을 불러오지 못했을 때 흰 종이로라도 저장할 수 있게 한다.
   async function savePlain() {
     try {
-      const url = URL.createObjectURL(await renderPlainPng(photos, bw))
+      const url = URL.createObjectURL(await renderPlainPng(photos, bw, stickers))
       const link = document.createElement('a')
       link.href = url
       link.download = resultFileName()
@@ -91,7 +90,7 @@ export function FramesPage() {
         <div className="tabs" role="group" aria-label="컬렉션">
           {sortCollections(collections.data).map((item) => {
             const [first] = framesIn(frames.data, item.id)
-            return first && <button key={item.id} type="button" aria-pressed={item.id === collection.id} disabled={printing}
+            return first && <button key={item.id} type="button" aria-pressed={item.id === collection.id}
               onClick={() => item.id !== collection.id && selectFrame(first.id)}>{collectionName(item)}</button>
           })}
         </div>
@@ -103,13 +102,12 @@ export function FramesPage() {
         </aside>}
         <ul className="rack" style={{ '--count': rack.length } as CSSProperties}>
           {rack.map((item) => <li key={item.id}>
-            <button type="button" aria-label={item.name + ' 선택'} aria-pressed={item.id === frame.id} disabled={printing} onClick={() => selectFrame(item.id)}>
+            <button type="button" aria-label={item.name + ' 선택'} aria-pressed={item.id === frame.id} onClick={() => selectFrame(item.id)}>
               <span className="strip"><StripCanvas frame={item} photos={photos} bw={bw} scale={3} /></span>
               <span className="rack-name">{item.name}</span>
             </button>
           </li>)}
         </ul>
-        {error && <p className="notice" role="alert">{error}</p>}
         {locked && payment.isError && <p className="notice" role="alert">{errorMessage(payment.error, payment.error.message || '결제를 시작하지 못했어요. 다시 시도해주세요.')}</p>}
         {locked && entitlements.isError && <p className="notice" role="alert">결제한 프레임을 확인하지 못했어요. <button type="button" className="line-link" onClick={() => void entitlements.refetch()}>다시 확인하기</button></p>}
         <div className="picker-footer">
@@ -121,8 +119,11 @@ export function FramesPage() {
             ? <button type="button" className="button primary" disabled={checking || entitlements.isError || payment.isPending} onClick={() => buy(collection.id)}>
               {checking || payment.isPending ? <span className="spinner" role="status" aria-label={checking ? '확인하는 중' : '결제창을 여는 중'} /> : `${loggedIn ? '' : '로그인하고 '}${priceLabel(collection.price)} 결제하기`}
             </button>
-            : <button type="button" className="button primary" disabled={locked || !available || printing} onClick={() => void print(frame)}>
-              {!available ? '지금은 쓸 수 없어요' : locked ? '결제 준비 중이에요' : printing ? '만드는 중이에요' : '이 프레임으로 완성하기'}
+            : <button type="button" className="button primary" disabled={locked || !available} onClick={() => {
+              selectFrame(frame.id)
+              void navigate('/studio/decorate')
+            }}>
+              {!available ? '지금은 쓸 수 없어요' : locked ? '결제 준비 중이에요' : '이 프레임으로 꾸미기'}
             </button>}
         </div>
       </section>

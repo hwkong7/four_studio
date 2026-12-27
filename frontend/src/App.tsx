@@ -22,6 +22,7 @@ import { PickPage } from './pages/PickPage'
 import { StudioLayout } from './pages/StudioLayout'
 import { StudioPage } from './pages/StudioPage'
 import { EditorPage } from './pages/EditorPage'
+import { DecoratePage } from './pages/DecoratePage'
 import { ResultPage } from './pages/ResultPage'
 import { BookPage } from './pages/my/BookPage'
 import { BooksPage } from './pages/my/BooksPage'
@@ -82,6 +83,7 @@ export default function App() {
             <Route path="pick" element={<PickPage />} />
             <Route path="edit" element={<EditorPage />} />
             <Route path="frames" element={<FramesPage />} />
+            <Route path="decorate" element={<DecoratePage />} />
             <Route path="result" element={<ResultPage />} />
           </Route>
           <Route path="album" element={<AlbumPage />} />
