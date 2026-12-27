@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toStudioPhoto } from '../lib/studio/gallery'
+import { playBeep, playShutter } from '../lib/studio/sound'
 import type { Camera, CameraProblem } from '../lib/studio/useCamera'
 import { useStudioStore } from '../store/studio'
 import { SHOT_COUNT } from '../types/studio'
@@ -43,6 +44,7 @@ export function CameraCapture({ camera, timer, onStop, onDone }: {
     try {
       // 전면 카메라는 미리보기에 보이는 방향 그대로 저장한다.
       addShots([toStudioPhoto(source, source.videoWidth, source.videoHeight, '촬영한 사진', camera.mirrored)])
+      playShutter()
       setFlash((value) => value + 1)
       setWaiting(true)
     } catch {
@@ -59,8 +61,10 @@ export function CameraCapture({ camera, timer, onStop, onDone }: {
     shoot()
   })
 
+  // 숫자가 화면에 뜰 때마다 삑 소리를 내고, 1초 뒤에 다음 숫자로 넘어간다.
   useEffect(() => {
     if (count === null) return
+    playBeep()
     const id = window.setTimeout(() => tick(count), 1000)
     return () => window.clearTimeout(id)
   }, [count, retry])
